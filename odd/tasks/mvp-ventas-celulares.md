@@ -1,0 +1,46 @@
+# Feature: MVP — sistema de ventas CELL-PHONE
+
+Objective: single-store mobile phone sales system with IMEI-tracked inventory, mixed-payment sales, printable receipt and defective-return workflow.
+Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk. Checks: `npm run build` + `npm run lint` (frontend); Pest/PHPUnit (backend, pending).
+
+## Specs
+
+- **S1 — Single store.** One point of sale, global stock, no branch entities. Source: "si es solo una tienda".
+- **S2 — Payment methods.** Cash, bank transfer, debit card, credit card. A sale may combine several methods. Source: "todos lo metodos: efectivo, transferencia y tarjetas debito/credito."
+- **S3 — Full payment.** Every sale is paid in full at the moment of sale; no installments, no outstanding balances. Source: "cada venta completa en el momento".
+- **S4 — Roles.** Today only the owner exists as `admin`; the schema reserves `vendedor` and `cajero` for future employees. Source: "un unico dueño pero si se abre la posibilidad de tener empleados a un futuro".
+- **S5 — IMEI inventory.** Each handset is an individual unit serialized by IMEI with its own cost and price; no quantity-based stock. Source: "tienen imei".
+- **S6 — Phones only.** No accessories or non-serialized items in this version. Source: "por el momento solo celulares".
+- **S7 — Returns.** A returned unit is marked `defectuoso` and remains linked to its original sale; it never returns to sellable stock. Source: "marcado como defectuoso".
+- **S8 — Manual intake.** Units are registered by hand (IMEI, model, cost, price); no purchase orders or suppliers. Source: "por ahora alcanza con dar de alta cada equipo a mano".
+- **S9 — Receipt.** Each sale must produce a printable receipt. Source: "impresion de recibo".
+- **S10 — Stack.** Laravel backend API + React frontend. Source: initial request.
+- **S11 — Phase 1 scope.** Project scaffolding, frontend shell, authentication skeleton. Source: "arranca con la fase 1".
+
+## Tasks
+
+- **T1** Frontend scaffold: Vite + React 19 + TS, Tailwind v4, Router 7, TanStack Query, axios client, auth context, protected routes, layout, page shells. Route: inline. Status: done — `npm run build` and `npm run lint` pass; dev server answers HTTP 200 on `/login`.
+- **T2** Backend scaffold: Laravel 12 + Sanctum + SQLite. Route: inline. Status: blocked — no working PHP 8.2+ or Composer on this machine.
+- **T3** Auth end-to-end: `POST /api/login`, `POST /api/logout`, `GET /api/user`, seeded admin, CORS/stateful domains. Route: inline. Status: blocked on T2.
+- **T4** Inventory module (S5, S8): `modelos` + `unidades`, CRUD, IMEI search, statuses.
+- **T5** Sales module (S2, S3): cart by IMEI, mixed payments, atomic transaction.
+- **T6** Receipt (S9): 80 mm printable layout.
+- **T7** Returns (S7): defective workflow linked to the sale.
+
+## Log
+
+- **L1** (user) "Desarrollar un sistema de ventas para celulares de todos los modelos y gamas usando React y Laravel."
+- **L2** (user) "si es solo una tienda"
+- **L3** (user) "todos lo metodos: efectivo, transferencia y tarjetas debito/credito."
+- **L4** (user) "cada venta completa en el momento"
+- **L5** (user) "un unico dueño pero si se abre la posibilidad de tener empleados a un futuro"
+- **L6** (user) "tienen imei"
+- **L7** (user) "por el momento solo celulares"
+- **L8** (user) "marcado como defectuoso"
+- **L9** (user) "por ahora alcanza con dar de alta cada equipo a mano"
+- **L10** (user) "impresion de recibo"
+- **L11** (user) "arranca con la fase 1"
+- **L12** (evidence) Environment audit: Node 24.18.0, npm 12.0.1, Git 2.51 available. PHP absent from PATH; `C:\mfc\php\php.exe` is a broken PHP 5 (exit `0xC0000135`, missing DLLs). Composer, MySQL, PostgreSQL, Docker, winget, choco and scoop are all absent. SQLite CLI exists only as part of the Android SDK.
+- **L13** (decision) Sanctum cookie-based SPA auth via Vite proxy, instead of bearer tokens. Rationale: no token storage in the browser, and `/api` + `/sanctum` proxied to `:8000` keeps a single origin.
+- **L14** (decision) UI copy in neutral Spanish, code/comments/docs in English. The app is operated by the owner and future staff of a local store.
+- **L15** (evidence) TypeScript 7 removed `baseUrl`; path aliases now resolve relative to the tsconfig file. Adjusted `tsconfig.app.json` accordingly.
