@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 
-import { createVenta, fetchVenta, fetchVentas } from './api'
+import { createDevolucion, createVenta, fetchVenta, fetchVentas } from './api'
 import type { VentaFilters } from './types'
 
 export const salesKeys = {
@@ -35,6 +35,20 @@ export function useCreateVenta() {
   return useMutation({
     mutationFn: createVenta,
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['ventas'] })
+      void queryClient.invalidateQueries({ queryKey: ['unidades'] })
+    },
+  })
+}
+
+export function useDevolverUnidad(ventaId: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (payload: { unidad_id: number; motivo: string }) =>
+      createDevolucion(ventaId, payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: salesKeys.venta(ventaId) })
       void queryClient.invalidateQueries({ queryKey: ['ventas'] })
       void queryClient.invalidateQueries({ queryKey: ['unidades'] })
     },

@@ -1,6 +1,6 @@
 import { api } from '@/lib/api'
 
-import type { Venta, VentaFilters, VentaPayload, VentasResponse } from './types'
+import type { Devolucion, Venta, VentaFilters, VentaPayload, VentasResponse } from './types'
 
 interface DataEnvelope<T> {
   data: T
@@ -18,5 +18,16 @@ export async function fetchVenta(id: number): Promise<Venta> {
 
 export async function createVenta(payload: VentaPayload): Promise<Venta> {
   const { data } = await api.post<DataEnvelope<Venta>>('/api/ventas', payload)
+  return data.data
+}
+
+export async function createDevolucion(
+  ventaId: number,
+  payload: { unidad_id: number; motivo: string },
+): Promise<Devolucion> {
+  const { data } = await api.post<DataEnvelope<Devolucion>>(
+    `/api/ventas/${ventaId}/devoluciones`,
+    payload,
+  )
   return data.data
 }

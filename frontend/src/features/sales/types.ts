@@ -29,6 +29,18 @@ export interface Venta {
   items_count?: number
   items?: VentaItem[]
   pagos?: Pago[]
+  devoluciones?: Devolucion[]
+}
+
+export interface Devolucion {
+  id: number
+  motivo: string
+  fecha: string | null
+  unidad?: {
+    id: number
+    imei: string
+    modelo: string | null
+  }
 }
 
 export interface VentaFilters {

@@ -86,6 +86,7 @@ The seeder creates the owner account from `ADMIN_NAME`, `ADMIN_EMAIL` and
 | `GET`         | `/api/ventas`                | sanctum | List sales (search, page)            |
 | `POST`        | `/api/ventas`                | sanctum | Register a sale with mixed payments  |
 | `GET`         | `/api/ventas/{id}`           | sanctum | Sale detail with items and payments  |
+| `POST`        | `/api/ventas/{id}/devoluciones` | sanctum | Return a unit (marks it defective) |
 
 Roles are stored as a string column and cast to `App\Enums\UserRole`
 (`admin`, `vendedor`, `cajero`). New accounts default to `vendedor`.
@@ -109,7 +110,7 @@ unidades     id, imei UNIQUE, modelo_id, costo, precio,
 ventas       id, numero, user_id, total, fecha
 venta_items  id, venta_id, unidad_id, precio
 pagos        id, venta_id, metodo, monto, referencia
-devoluciones id, venta_id, unidad_id, motivo, fecha                    (planned)
+devoluciones id, venta_id, unidad_id UNIQUE, motivo, fecha
 ```
 
 Decisions that shape the schema:
@@ -126,4 +127,4 @@ Decisions that shape the schema:
 3. Inventory: IMEI units, manual registration, search, statuses (done).
 4. Sales: cart by IMEI, mixed payments, atomic commit (done).
 5. Receipt: printable 80 mm layout (done).
-6. Returns: defective workflow.
+6. Returns: defective workflow (done).
