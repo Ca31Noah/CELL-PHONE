@@ -1,7 +1,7 @@
 # Feature: MVP — sistema de ventas CELL-PHONE
 
 Objective: single-store mobile phone sales system with IMEI-tracked inventory, mixed-payment sales, printable receipt and defective-return workflow.
-Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk. Checks: `npm run build` + `npm run lint` (frontend); Pest/PHPUnit (backend, pending).
+Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk. Checks: `npm run build` + `npm run lint` (frontend); `php artisan test` + `php vendor/bin/pint --test` (backend).
 
 ## Specs
 
@@ -22,7 +22,7 @@ Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk.
 - **T1** Frontend scaffold: Vite + React 19 + TS, Tailwind v4, Router 7, TanStack Query, axios client, auth context, protected routes, layout, page shells. Route: inline. Status: done — `npm run build` and `npm run lint` pass; dev server answers HTTP 200 on `/login`.
 - **T2** Backend scaffold: Laravel 13.45 + Sanctum 4 + SQLite. Route: inline. Status: done — PHP 8.3.37 and Composer 2.10.3 from Laragon 8.9.0; migrations and seeder ran.
 - **T3** Auth end-to-end: `POST /api/login`, `POST /api/logout`, `GET /api/user`, seeded admin. Route: inline. Status: done — `AuthTest` (4 cases) plus manual HTTP flow through the Vite proxy: login 200 → session 200 → logout 204 → post-logout 401.
-- **T4** Inventory module (S5, S8): `modelos` + `unidades`, CRUD, IMEI search, statuses.
+- **T4** Inventory module (S5, S8): `modelos` + `unidades`, CRUD, IMEI search, statuses. Route: inline. Status: done — backend `ModeloTest` + `UnidadTest` (16 cases, 83 assertions total suite) with Pint clean; frontend inventory list, unit form (new/edit), models catalog; manual E2E through the Vite proxy: login → create model → register unit → IMEI search → update → delete → logout.
 - **T5** Sales module (S2, S3): cart by IMEI, mixed payments, atomic transaction.
 - **T6** Receipt (S9): 80 mm printable layout.
 - **T7** Returns (S7): defective workflow linked to the sale.
@@ -50,3 +50,7 @@ Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk.
 - **L19** (discovery) `session()->regenerate()` inside login rotates the CSRF token, so the pre-login `X-XSRF-TOKEN` is stale for the next mutating request. Axios re-reads the cookie automatically; any manual client must refresh it.
 - **L20** (decision) Installed `laravel/boost --dev` and ran `boost:install`, as requested by the project's `AGENTS.md`. Generated `backend/AGENTS.md`, `CLAUDE.md`, `opencode.json` and `.agents/skills/`.
 - **L21** (evidence) `php artisan test` → 6 passed / 21 assertions. `pint --test` clean. Frontend `npm run build` and `npm run lint` clean.
+- **L22** (decision) Inventory domain: `modelos` (marca + nombre, unique together) and `unidades` (imei UNIQUE, modelo_id, costo, precio, estado). Unit states live in `App\Enums\EstadoUnidad` (`disponible`, `vendido`, `defectuoso`). Only available units may be edited or deleted: a sold or defective unit is historical evidence for its sale.
+- **L23** (bugfix) `apiResource('unidades')` generated the route parameter `{unidade}` (English inflector), so route-model binding did not match `$unidad` and the container injected an empty model. Forced `->parameters(['unidades' => 'unidad'])`.
+- **L24** (bugfix) Eloquent pluralized `Unidad` as `unidads`; declared `protected $table = 'unidades'` on the model.
+- **L25** (evidence) Backend suite 22 passed / 83 assertions, Pint clean, dev SQLite migrated. Frontend build + lint clean. Manual E2E via Vite proxy: modelo 201, unidad 201, IMEI search 1 match, update 200, delete 204, model delete 204, logout 204.

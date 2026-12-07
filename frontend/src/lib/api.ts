@@ -42,3 +42,12 @@ export function toApiError(error: unknown): ApiError {
 
   return { message: 'No se pudo completar la operación.' }
 }
+
+/** Flattens Laravel validation errors to the first message per field. */
+export function toFieldErrors(error: unknown): Record<string, string> {
+  const { errors } = toApiError(error)
+
+  return Object.fromEntries(
+    Object.entries(errors ?? {}).map(([field, messages]) => [field, messages[0]]),
+  )
+}

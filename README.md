@@ -8,7 +8,7 @@ IMEI-serialized unit, so sales, returns and defective stock stay traceable.
 | Path        | Stack                                                                  |
 | ----------- | ---------------------------------------------------------------------- |
 | `frontend/` | React 19 + TypeScript + Vite, Tailwind CSS v4, React Router, TanStack Query |
-| `backend/`  | Laravel 12 REST API + Sanctum (not scaffolded yet)                      |
+| `backend/`  | Laravel 13 REST API + Sanctum                                          |
 
 ## Requirements
 
@@ -66,28 +66,42 @@ The seeder creates the owner account from `ADMIN_NAME`, `ADMIN_EMAIL` and
 `ADMIN_PASSWORD` in `.env`. Defaults: `admin@cellphone.test` / `password`.
 **Change that password before the system leaves your machine.**
 
-### API (phase 1)
+### API
 
-| Method | Route        | Auth        | Purpose                    |
-| ------ | ------------ | ----------- | -------------------------- |
-| `POST` | `/api/login` | guest       | Start a stateful session   |
-| `GET`  | `/api/user`  | sanctum     | Current user profile       |
-| `POST` | `/api/logout`| sanctum     | End the session            |
+| Method        | Route                        | Auth    | Purpose                              |
+| ------------- | ---------------------------- | ------- | ------------------------------------ |
+| `POST`        | `/api/login`                 | guest   | Start a stateful session             |
+| `GET`         | `/api/user`                  | sanctum | Current user profile                 |
+| `POST`        | `/api/logout`                | sanctum | End the session                      |
+| `GET`         | `/api/unidades`              | sanctum | List units (search, estado, modelo_id, page) |
+| `POST`        | `/api/unidades`              | sanctum | Register a unit                      |
+| `GET`         | `/api/unidades/{id}`         | sanctum | Unit detail                          |
+| `PUT`         | `/api/unidades/{id}`         | sanctum | Update a unit (available only)       |
+| `DELETE`      | `/api/unidades/{id}`         | sanctum | Delete a unit (available only)       |
+| `GET`         | `/api/unidades/por-imei/{imei}` | sanctum | Find one unit by IMEI             |
+| `GET`         | `/api/modelos`               | sanctum | List models with unit counts         |
+| `POST`        | `/api/modelos`               | sanctum | Create a model                       |
+| `PUT`         | `/api/modelos/{id}`          | sanctum | Rename a model                       |
+| `DELETE`      | `/api/modelos/{id}`          | sanctum | Delete an empty model                |
 
 Roles are stored as a string column and cast to `App\Enums\UserRole`
 (`admin`, `vendedor`, `cajero`). New accounts default to `vendedor`.
 
-## Domain model (planned)
+Unit states are `disponible`, `vendido` and `defectuoso` (`App\Enums\EstadoUnidad`).
+A sold or defective unit is historical evidence and can no longer be edited or
+deleted; only available units can.
+
+## Domain model
 
 ```
 users        id, name, email, password, role (admin | vendedor | cajero)
-modelos      id, marca, modelo, gama
+modelos      id, marca, nombre            (unique together)
 unidades     id, imei UNIQUE, modelo_id, costo, precio,
              estado (disponible | vendido | defectuoso)
-ventas       id, numero, user_id, fecha, total, estado
-venta_items  id, venta_id, unidad_id, precio
-pagos        id, venta_id, metodo, monto, referencia
-devoluciones id, venta_id, unidad_id, motivo, fecha
+ventas       id, numero, user_id, fecha, total, estado                 (planned)
+venta_items  id, venta_id, unidad_id, precio                           (planned)
+pagos        id, venta_id, metodo, monto, referencia                   (planned)
+devoluciones id, venta_id, unidad_id, motivo, fecha                    (planned)
 ```
 
 Decisions that shape the schema:
@@ -101,7 +115,7 @@ Decisions that shape the schema:
 
 1. Scaffolding: frontend shell + auth skeleton (done).
 2. Backend scaffolding: Laravel project, Sanctum, users/roles, login endpoint (done).
-3. Inventory: IMEI units, manual registration, search, statuses.
+3. Inventory: IMEI units, manual registration, search, statuses (done).
 4. Sales: cart by IMEI, mixed payments, atomic commit.
 5. Receipt: printable 80 mm layout.
 6. Returns: defective workflow.
