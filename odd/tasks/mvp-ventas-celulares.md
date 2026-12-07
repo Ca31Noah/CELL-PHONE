@@ -25,8 +25,8 @@ Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk.
 - **T2** Backend scaffold: Laravel 13.45 + Sanctum 4 + SQLite. Route: inline. Status: done — PHP 8.3.37 and Composer 2.10.3 from Laragon 8.9.0; migrations and seeder ran.
 - **T3** Auth end-to-end: `POST /api/login`, `POST /api/logout`, `GET /api/user`, seeded admin. Route: inline. Status: done — `AuthTest` (4 cases) plus manual HTTP flow through the Vite proxy: login 200 → session 200 → logout 204 → post-logout 401.
 - **T4** Inventory module (S5, S8): `modelos` + `unidades`, CRUD, IMEI search, statuses. Route: inline. Status: done — backend `ModeloTest` + `UnidadTest` (16 cases, 83 assertions total suite) with Pint clean; frontend inventory list, unit form (new/edit), models catalog; manual E2E through the Vite proxy: login → create model → register unit → IMEI search → update → delete → logout.
-- **T5** Sales module (S2, S3): cart by IMEI, mixed payments, atomic transaction.
-- **T6** Receipt (S9): 80 mm printable layout.
+- **T5** Sales module (S2, S3): cart by IMEI, mixed payments, atomic transaction. Route: inline. Status: done — `VentaTest` (8 cases; suite 30 tests / 126 assertions), Pint clean; frontend cart, IMEI lookup, mixed payment rows and exact-total guard; manual E2E via Vite proxy: 2 units sold for 150.50 with cash + credit card, units became `vendido`, resale rejected 422, listing and detail correct.
+- **T6** Receipt (S9): 80 mm printable layout. Route: inline. Status: done — standalone `/ventas/:id/recibo` route with 80 mm monospace receipt, print styles and a print button; the sale detail links to it.
 - **T7** Returns (S7): defective workflow linked to the sale.
 - **T8** Public storefront (S12): public catalog of available phones, cart and checkout without login.
 - **T9** Orders domain (S12): `pedidos` + `pedido_items` linked to concrete units, admin order management, stock reservation.
@@ -63,3 +63,6 @@ Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk.
 - **L27** (decision) The product is a public online phone store plus the admin panel: the public site shows the phones, takes a cart and an order; the panel keeps managing stock, sales and orders.
 - **L28** (decision) Online orders are paid with MercadoPago.
 - **L29** (pending) MercadoPago credentials (test access token) are required to implement and test the payment flow end-to-end; T10 stays blocked until they exist.
+- **L30** (decision) Sale model: `ventas` (numero V-000001 derived from the id, user_id, total, fecha), `venta_items` (one row per concrete unit with its price) and `pagos` (one row per payment method). The unit price is read server-side; the client only sends unit ids and payments. Creation locks the units, checks availability, requires payments to equal the total exactly, marks units `vendido` and writes everything in one transaction.
+- **L31** (evidence) `VentaTest` 8 cases: mixed payments, exact-total rejection (under and over), unavailable units, rollback on failure, duplicate units, invalid payment method, listing and detail. Full suite 30 passed / 126 assertions, Pint clean.
+- **L32** (decision) The receipt is a standalone protected route `/ventas/:id/recibo` outside the admin layout, so printing produces only the 80 mm receipt; `@page` margin lives in `index.css`.

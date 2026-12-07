@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { toApiError, toFieldErrors } from '@/lib/api'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 
 import {
   useCreateModelo,
@@ -10,7 +11,6 @@ import {
   useModelos,
   useUpdateModelo,
 } from './queries'
-import { useDebouncedValue } from './useDebouncedValue'
 
 const inputClass =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10'

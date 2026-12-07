@@ -8,6 +8,8 @@ import { InventoryPage } from '@/features/inventory/InventoryPage'
 import { ModelosPage } from '@/features/inventory/ModelosPage'
 import { UnitFormPage } from '@/features/inventory/UnitFormPage'
 import { NewSalePage } from '@/features/sales/NewSalePage'
+import { ReceiptPage } from '@/features/sales/ReceiptPage'
+import { SaleDetailPage } from '@/features/sales/SaleDetailPage'
 import { SalesPage } from '@/features/sales/SalesPage'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 
@@ -19,6 +21,8 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
+      // The receipt prints on its own: no app layout around it.
+      { path: 'ventas/:ventaId/recibo', element: <ReceiptPage /> },
       {
         element: <AppLayout />,
         children: [
@@ -29,6 +33,7 @@ export const router = createBrowserRouter([
           { path: 'inventario/:unidadId/editar', element: <UnitFormPage /> },
           { path: 'ventas', element: <SalesPage /> },
           { path: 'ventas/nueva', element: <NewSalePage /> },
+          { path: 'ventas/:ventaId', element: <SaleDetailPage /> },
         ],
       },
     ],

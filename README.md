@@ -83,6 +83,9 @@ The seeder creates the owner account from `ADMIN_NAME`, `ADMIN_EMAIL` and
 | `POST`        | `/api/modelos`               | sanctum | Create a model                       |
 | `PUT`         | `/api/modelos/{id}`          | sanctum | Rename a model                       |
 | `DELETE`      | `/api/modelos/{id}`          | sanctum | Delete an empty model                |
+| `GET`         | `/api/ventas`                | sanctum | List sales (search, page)            |
+| `POST`        | `/api/ventas`                | sanctum | Register a sale with mixed payments  |
+| `GET`         | `/api/ventas/{id}`           | sanctum | Sale detail with items and payments  |
 
 Roles are stored as a string column and cast to `App\Enums\UserRole`
 (`admin`, `vendedor`, `cajero`). New accounts default to `vendedor`.
@@ -91,6 +94,11 @@ Unit states are `disponible`, `vendido` and `defectuoso` (`App\Enums\EstadoUnida
 A sold or defective unit is historical evidence and can no longer be edited or
 deleted; only available units can.
 
+A sale is paid in full: the payments must add up exactly to the units' prices,
+and unit prices come from the database, never from the client. Creating a sale
+locks the units, marks them `vendido`, and stores items and payments in a single
+transaction.
+
 ## Domain model
 
 ```
@@ -98,9 +106,9 @@ users        id, name, email, password, role (admin | vendedor | cajero)
 modelos      id, marca, nombre            (unique together)
 unidades     id, imei UNIQUE, modelo_id, costo, precio,
              estado (disponible | vendido | defectuoso)
-ventas       id, numero, user_id, fecha, total, estado                 (planned)
-venta_items  id, venta_id, unidad_id, precio                           (planned)
-pagos        id, venta_id, metodo, monto, referencia                   (planned)
+ventas       id, numero, user_id, total, fecha
+venta_items  id, venta_id, unidad_id, precio
+pagos        id, venta_id, metodo, monto, referencia
 devoluciones id, venta_id, unidad_id, motivo, fecha                    (planned)
 ```
 
@@ -116,6 +124,6 @@ Decisions that shape the schema:
 1. Scaffolding: frontend shell + auth skeleton (done).
 2. Backend scaffolding: Laravel project, Sanctum, users/roles, login endpoint (done).
 3. Inventory: IMEI units, manual registration, search, statuses (done).
-4. Sales: cart by IMEI, mixed payments, atomic commit.
-5. Receipt: printable 80 mm layout.
+4. Sales: cart by IMEI, mixed payments, atomic commit (done).
+5. Receipt: printable 80 mm layout (done).
 6. Returns: defective workflow.
