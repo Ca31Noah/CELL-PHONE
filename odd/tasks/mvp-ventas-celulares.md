@@ -20,8 +20,8 @@ Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk.
 ## Tasks
 
 - **T1** Frontend scaffold: Vite + React 19 + TS, Tailwind v4, Router 7, TanStack Query, axios client, auth context, protected routes, layout, page shells. Route: inline. Status: done — `npm run build` and `npm run lint` pass; dev server answers HTTP 200 on `/login`.
-- **T2** Backend scaffold: Laravel 12 + Sanctum + SQLite. Route: inline. Status: blocked — no working PHP 8.2+ or Composer on this machine.
-- **T3** Auth end-to-end: `POST /api/login`, `POST /api/logout`, `GET /api/user`, seeded admin, CORS/stateful domains. Route: inline. Status: blocked on T2.
+- **T2** Backend scaffold: Laravel 13.45 + Sanctum 4 + SQLite. Route: inline. Status: done — PHP 8.3.37 and Composer 2.10.3 from Laragon 8.9.0; migrations and seeder ran.
+- **T3** Auth end-to-end: `POST /api/login`, `POST /api/logout`, `GET /api/user`, seeded admin. Route: inline. Status: done — `AuthTest` (4 cases) plus manual HTTP flow through the Vite proxy: login 200 → session 200 → logout 204 → post-logout 401.
 - **T4** Inventory module (S5, S8): `modelos` + `unidades`, CRUD, IMEI search, statuses.
 - **T5** Sales module (S2, S3): cart by IMEI, mixed payments, atomic transaction.
 - **T6** Receipt (S9): 80 mm printable layout.
@@ -44,3 +44,9 @@ Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk.
 - **L13** (decision) Sanctum cookie-based SPA auth via Vite proxy, instead of bearer tokens. Rationale: no token storage in the browser, and `/api` + `/sanctum` proxied to `:8000` keeps a single origin.
 - **L14** (decision) UI copy in neutral Spanish, code/comments/docs in English. The app is operated by the owner and future staff of a local store.
 - **L15** (evidence) TypeScript 7 removed `baseUrl`; path aliases now resolve relative to the tsconfig file. Adjusted `tsconfig.app.json` accordingly.
+- **L16** (evidence) Installed Laragon 8.9.0 from the official signed installer (`laragon-wamp.exe`, valid signature by DEVYRA LABS LLC) into `C:\laragon`. Ships PHP 8.3.37, Composer 2.10.3, MySQL 8.4.3.
+- **L17** (config) Laragon's PHP shipped without an active `php.ini`. Generated one from `php.ini-development` with `extension_dir` plus curl, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, pdo_sqlite, sqlite3, zip. Added PHP and Composer to the user `PATH`.
+- **L18** (bugfix) Laravel 13 registers `redirectGuestsTo(fn () => route('login'))` by default, so an unauthenticated API request crashed with `RouteNotFoundException` (500). Overrode it with `redirectGuestsTo(fn () => null)`; guests now get a JSON 401.
+- **L19** (discovery) `session()->regenerate()` inside login rotates the CSRF token, so the pre-login `X-XSRF-TOKEN` is stale for the next mutating request. Axios re-reads the cookie automatically; any manual client must refresh it.
+- **L20** (decision) Installed `laravel/boost --dev` and ran `boost:install`, as requested by the project's `AGENTS.md`. Generated `backend/AGENTS.md`, `CLAUDE.md`, `opencode.json` and `.agents/skills/`.
+- **L21** (evidence) `php artisan test` → 6 passed / 21 assertions. `pint --test` clean. Frontend `npm run build` and `npm run lint` clean.
