@@ -28,6 +28,7 @@ class VentaResource extends JsonResource
             'items_count' => $this->whenCounted('items'),
             'items' => VentaItemResource::collection($this->whenLoaded('items')),
             'pagos' => PagoResource::collection($this->whenLoaded('pagos')),
+            'devoluciones' => DevolucionResource::collection($this->whenLoaded('devoluciones')),
         ];
     }
 }

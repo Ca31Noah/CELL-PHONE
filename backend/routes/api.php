@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DevolucionController;
 use App\Http\Controllers\Api\ModeloController;
 use App\Http\Controllers\Api\UnidadController;
 use App\Http\Controllers\Api\VentaController;
@@ -18,6 +19,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('unidades', UnidadController::class)
         ->parameters(['unidades' => 'unidad']);
     Route::apiResource('modelos', ModeloController::class)->except('show');
+    Route::post('/ventas/{venta}/devoluciones', [DevolucionController::class, 'store']);
     Route::apiResource('ventas', VentaController::class)
         ->only(['index', 'store', 'show'])
         ->parameters(['ventas' => 'venta']);

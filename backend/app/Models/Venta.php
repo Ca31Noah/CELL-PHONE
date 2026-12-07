@@ -47,4 +47,12 @@ class Venta extends Model
     {
         return $this->hasMany(Pago::class);
     }
+
+    /**
+     * @return HasMany<Devolucion, $this>
+     */
+    public function devoluciones(): HasMany
+    {
+        return $this->hasMany(Devolucion::class);
+    }
 }

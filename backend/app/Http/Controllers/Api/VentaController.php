@@ -118,7 +118,9 @@ class VentaController extends Controller
     public function show(Venta $venta): VentaResource
     {
         return VentaResource::make(
-            $venta->load(['user', 'items.unidad.modelo', 'pagos'])->loadCount('items'),
+            $venta
+                ->load(['user', 'items.unidad.modelo', 'pagos', 'devoluciones.unidad.modelo'])
+                ->loadCount('items'),
         );
     }
 }
