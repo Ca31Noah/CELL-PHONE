@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ModeloController;
 use App\Http\Controllers\Api\UnidadController;
+use App\Http\Controllers\Api\VentaController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -17,4 +18,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('unidades', UnidadController::class)
         ->parameters(['unidades' => 'unidad']);
     Route::apiResource('modelos', ModeloController::class)->except('show');
+    Route::apiResource('ventas', VentaController::class)
+        ->only(['index', 'store', 'show'])
+        ->parameters(['ventas' => 'venta']);
 });

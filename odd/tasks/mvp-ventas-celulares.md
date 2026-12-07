@@ -16,6 +16,8 @@ Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk.
 - **S9 — Receipt.** Each sale must produce a printable receipt. Source: "impresion de recibo".
 - **S10 — Stack.** Laravel backend API + React frontend. Source: initial request.
 - **S11 — Phase 1 scope.** Project scaffolding, frontend shell, authentication skeleton. Source: "arranca con la fase 1".
+- **S12 — Public online store.** Customers browse the available phones, build a cart and place an order from a public web page; the admin panel manages those orders. Source: "quiero un panel de administrador si pero es una pagina web de celulares" + choice "Tienda online".
+- **S13 — Online payment with MercadoPago.** Orders placed in the online store are paid through MercadoPago. Source: choice "Pago online con MercadoPago".
 
 ## Tasks
 
@@ -26,6 +28,9 @@ Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk.
 - **T5** Sales module (S2, S3): cart by IMEI, mixed payments, atomic transaction.
 - **T6** Receipt (S9): 80 mm printable layout.
 - **T7** Returns (S7): defective workflow linked to the sale.
+- **T8** Public storefront (S12): public catalog of available phones, cart and checkout without login.
+- **T9** Orders domain (S12): `pedidos` + `pedido_items` linked to concrete units, admin order management, stock reservation.
+- **T10** MercadoPago checkout (S13): preference creation, webhook/return confirmation and payment reconciliation. Blocked until MercadoPago credentials are available.
 
 ## Log
 
@@ -54,3 +59,7 @@ Branch: `main` (baseline) → feature branches from here. Delivery: ask-on-risk.
 - **L23** (bugfix) `apiResource('unidades')` generated the route parameter `{unidade}` (English inflector), so route-model binding did not match `$unidad` and the container injected an empty model. Forced `->parameters(['unidades' => 'unidad'])`.
 - **L24** (bugfix) Eloquent pluralized `Unidad` as `unidads`; declared `protected $table = 'unidades'` on the model.
 - **L25** (evidence) Backend suite 22 passed / 83 assertions, Pint clean, dev SQLite migrated. Frontend build + lint clean. Manual E2E via Vite proxy: modelo 201, unidad 201, IMEI search 1 match, update 200, delete 204, model delete 204, logout 204.
+- **L26** (user) "pero sabes asi no quiero, en si quiero un panel de administrador si pero es una pagina web de celulares"
+- **L27** (decision) The product is a public online phone store plus the admin panel: the public site shows the phones, takes a cart and an order; the panel keeps managing stock, sales and orders.
+- **L28** (decision) Online orders are paid with MercadoPago.
+- **L29** (pending) MercadoPago credentials (test access token) are required to implement and test the payment flow end-to-end; T10 stays blocked until they exist.
