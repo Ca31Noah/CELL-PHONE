@@ -5,6 +5,7 @@ namespace App\Enums;
 enum EstadoUnidad: string
 {
     case Disponible = 'disponible';
+    case Reservado = 'reservado';
     case Vendido = 'vendido';
     case Defectuoso = 'defectuoso';
 
@@ -16,6 +17,7 @@ enum EstadoUnidad: string
     {
         return match ($this) {
             self::Disponible => 'Disponible',
+            self::Reservado => 'Reservado',
             self::Vendido => 'Vendido',
             self::Defectuoso => 'Defectuoso',
         };

@@ -3,11 +3,22 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DevolucionController;
 use App\Http\Controllers\Api\ModeloController;
+use App\Http\Controllers\Api\PedidoController;
+use App\Http\Controllers\Api\TiendaController;
 use App\Http\Controllers\Api\UnidadController;
 use App\Http\Controllers\Api\VentaController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
+
+// Public storefront: no session required.
+Route::prefix('store')->group(function (): void {
+    Route::get('/catalogo', [TiendaController::class, 'catalogo']);
+    Route::post('/pedidos', [TiendaController::class, 'crearPedido']);
+    Route::get('/pedidos/{pedido:token}', [TiendaController::class, 'verPedido']);
+    Route::post('/pedidos/{pedido:token}/pagar-simulado', [TiendaController::class, 'pagarSimulado']);
+    Route::post('/pedidos/{pedido:token}/cancelar', [TiendaController::class, 'cancelar']);
+});
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/user', [AuthController::class, 'user']);
@@ -23,4 +34,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::apiResource('ventas', VentaController::class)
         ->only(['index', 'store', 'show'])
         ->parameters(['ventas' => 'venta']);
+
+    Route::post('/pedidos/{pedido}/entregar', [PedidoController::class, 'entregar']);
+    Route::post('/pedidos/{pedido}/cancelar', [PedidoController::class, 'cancelar']);
+    Route::apiResource('pedidos', PedidoController::class)
+        ->only(['index', 'show'])
+        ->parameters(['pedidos' => 'pedido']);
 });

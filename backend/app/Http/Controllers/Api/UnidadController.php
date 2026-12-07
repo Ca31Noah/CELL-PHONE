@@ -120,14 +120,16 @@ class UnidadController extends Controller
             ->pluck('total', 'estado');
 
         $disponibles = (int) ($conteo[EstadoUnidad::Disponible->value] ?? 0);
+        $reservados = (int) ($conteo[EstadoUnidad::Reservado->value] ?? 0);
         $vendidos = (int) ($conteo[EstadoUnidad::Vendido->value] ?? 0);
         $defectuosos = (int) ($conteo[EstadoUnidad::Defectuoso->value] ?? 0);
 
         return [
             'disponibles' => $disponibles,
+            'reservados' => $reservados,
             'vendidos' => $vendidos,
             'defectuosos' => $defectuosos,
-            'total' => $disponibles + $vendidos + $defectuosos,
+            'total' => $disponibles + $reservados + $vendidos + $defectuosos,
         ];
     }
 }
