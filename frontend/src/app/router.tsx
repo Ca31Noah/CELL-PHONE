@@ -7,16 +7,32 @@ import { NotFoundPage } from '@/features/errors/NotFoundPage'
 import { InventoryPage } from '@/features/inventory/InventoryPage'
 import { ModelosPage } from '@/features/inventory/ModelosPage'
 import { UnitFormPage } from '@/features/inventory/UnitFormPage'
+import { OrderDetailPage } from '@/features/orders/OrderDetailPage'
+import { OrdersPage } from '@/features/orders/OrdersPage'
 import { NewSalePage } from '@/features/sales/NewSalePage'
 import { ReceiptPage } from '@/features/sales/ReceiptPage'
 import { SaleDetailPage } from '@/features/sales/SaleDetailPage'
 import { SalesPage } from '@/features/sales/SalesPage'
+import { CheckoutPage } from '@/features/store/CheckoutPage'
+import { OrderStatusPage } from '@/features/store/OrderStatusPage'
+import { StoreLayout } from '@/features/store/StoreLayout'
+import { StorePage } from '@/features/store/StorePage'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 
 export const router = createBrowserRouter([
   {
     path: '/login',
     element: <LoginPage />,
+  },
+  {
+    // Public storefront: customers do not need an account.
+    path: '/tienda',
+    element: <StoreLayout />,
+    children: [
+      { index: true, element: <StorePage /> },
+      { path: 'checkout', element: <CheckoutPage /> },
+      { path: 'pedido/:token', element: <OrderStatusPage /> },
+    ],
   },
   {
     element: <ProtectedRoute />,
@@ -34,6 +50,8 @@ export const router = createBrowserRouter([
           { path: 'ventas', element: <SalesPage /> },
           { path: 'ventas/nueva', element: <NewSalePage /> },
           { path: 'ventas/:ventaId', element: <SaleDetailPage /> },
+          { path: 'pedidos', element: <OrdersPage /> },
+          { path: 'pedidos/:pedidoId', element: <OrderDetailPage /> },
         ],
       },
     ],

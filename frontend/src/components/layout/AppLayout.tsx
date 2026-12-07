@@ -7,6 +7,8 @@ const navigation = [
   { to: '/inventario', label: 'Inventario', end: false },
   { to: '/ventas', label: 'Ventas', end: false },
   { to: '/ventas/nueva', label: 'Nueva venta', end: false },
+  { to: '/pedidos', label: 'Pedidos online', end: false },
+  { to: '/tienda', label: 'Tienda online', end: false },
 ]
 
 export function AppLayout() {

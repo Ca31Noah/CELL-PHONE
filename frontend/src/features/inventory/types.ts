@@ -1,4 +1,4 @@
-export type EstadoUnidad = 'disponible' | 'vendido' | 'defectuoso'
+export type EstadoUnidad = 'disponible' | 'reservado' | 'vendido' | 'defectuoso'
 
 export interface Modelo {
   id: number
@@ -22,6 +22,7 @@ export interface Unidad {
 
 export interface ResumenInventario {
   disponibles: number
+  reservados: number
   vendidos: number
   defectuosos: number
   total: number

@@ -36,6 +36,7 @@ export function InventoryPage() {
 
   const cards = [
     { label: 'Disponibles', value: resumen?.disponibles, tone: 'text-emerald-700' },
+    { label: 'Reservados', value: resumen?.reservados, tone: 'text-amber-700' },
     { label: 'Vendidos', value: resumen?.vendidos, tone: 'text-slate-700' },
     { label: 'Defectuosos', value: resumen?.defectuosos, tone: 'text-red-700' },
     { label: 'Total', value: resumen?.total, tone: 'text-slate-900' },
@@ -71,7 +72,7 @@ export function InventoryPage() {
         </div>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {cards.map((card) => (
           <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-5">
             <p className="text-sm text-slate-500">{card.label}</p>
@@ -103,6 +104,7 @@ export function InventoryPage() {
         >
           <option value="">Todos los estados</option>
           <option value="disponible">Disponible</option>
+          <option value="reservado">Reservado</option>
           <option value="vendido">Vendido</option>
           <option value="defectuoso">Defectuoso</option>
         </select>

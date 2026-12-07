@@ -39,6 +39,9 @@ The dev server proxies `/api` and `/sanctum` to `http://localhost:8000`, so the
 browser talks to a single origin and Sanctum's cookie-based SPA authentication
 works without CORS configuration.
 
+The public storefront lives at `http://localhost:5173/tienda` (catalog, cart and
+checkout). The admin panel is behind `/login`.
+
 ### Authentication flow
 
 1. `GET /sanctum/csrf-cookie` issues the `XSRF-TOKEN` cookie.
@@ -87,6 +90,20 @@ The seeder creates the owner account from `ADMIN_NAME`, `ADMIN_EMAIL` and
 | `POST`        | `/api/ventas`                | sanctum | Register a sale with mixed payments  |
 | `GET`         | `/api/ventas/{id}`           | sanctum | Sale detail with items and payments  |
 | `POST`        | `/api/ventas/{id}/devoluciones` | sanctum | Return a unit (marks it defective) |
+| `GET`         | `/api/pedidos`               | sanctum | List online orders (search, estado, page) |
+| `GET`         | `/api/pedidos/{id}`          | sanctum | Online order detail                 |
+| `POST`        | `/api/pedidos/{id}/entregar`  | sanctum | Mark a paid order as delivered      |
+| `POST`        | `/api/pedidos/{id}/cancelar`  | sanctum | Cancel a pending order              |
+
+Public storefront (no account needed):
+
+| Method | Route                                    | Purpose                              |
+| ------ | ---------------------------------------- | ------------------------------------ |
+| `GET`  | `/api/store/catalogo`                    | Available models with price from     |
+| `POST` | `/api/store/pedidos`                     | Place an order (reserves units)      |
+| `GET`  | `/api/store/pedidos/{token}`             | Order detail by secret token         |
+| `POST` | `/api/store/pedidos/{token}/pagar-simulado` | Simulated payment (MercadoPago pending) |
+| `POST` | `/api/store/pedidos/{token}/cancelar`     | Cancel a pending order               |
 
 Roles are stored as a string column and cast to `App\Enums\UserRole`
 (`admin`, `vendedor`, `cajero`). New accounts default to `vendedor`.
@@ -111,6 +128,11 @@ ventas       id, numero, user_id, total, fecha
 venta_items  id, venta_id, unidad_id, precio
 pagos        id, venta_id, metodo, monto, referencia
 devoluciones id, venta_id, unidad_id UNIQUE, motivo, fecha
+pedidos      id, numero, token, cliente_nombre, cliente_telefono, cliente_email,
+             entrega (retiro | envio), direccion, total,
+             estado (pendiente | pagado | cancelado | entregado),
+             metodo_pago, referencia_pago, pagado_en, entregado_en
+pedido_items id, pedido_id, unidad_id, precio
 ```
 
 Decisions that shape the schema:
@@ -128,3 +150,4 @@ Decisions that shape the schema:
 4. Sales: cart by IMEI, mixed payments, atomic commit (done).
 5. Receipt: printable 80 mm layout (done).
 6. Returns: defective workflow (done).
+7. Online store: public catalog, cart, orders and simulated payment (done). MercadoPago integration is pending its credentials.
