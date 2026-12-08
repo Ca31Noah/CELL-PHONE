@@ -14,11 +14,10 @@ import {
 } from './queries'
 import type { Unidad } from './types'
 
-const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10'
+const inputClass = 'input-neon'
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <p className="mt-1 text-xs text-red-600">{message}</p> : null
+  return message ? <p className="mt-1 text-xs text-neon-rose">{message}</p> : null
 }
 
 export function UnitFormPage() {
@@ -33,10 +32,10 @@ export function UnitFormPage() {
   if (id !== null && unidad.isError) {
     return (
       <div className="space-y-4">
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert-error">
           {toApiError(unidad.error).message}
         </p>
-        <Link to="/inventario" className="text-sm font-medium text-slate-700 underline">
+        <Link to="/inventario" className="text-sm font-medium text-neon-cyan underline underline-offset-4">
           Volver al inventario
         </Link>
       </div>
@@ -136,28 +135,29 @@ function UnitForm({ unidad }: { unidad?: Unidad }) {
   return (
     <div className="max-w-2xl space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-semibold tracking-tight text-white">
           {unidad ? 'Editar equipo' : 'Registrar equipo'}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-400">
           Cada equipo es una unidad única identificada por su IMEI.
         </p>
       </header>
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+        className="card-neon animate-fade-up space-y-5 p-6"
       >
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <label htmlFor="modelo_id" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="modelo_id" className="block text-sm font-medium text-slate-300">
               Modelo
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-slate-500">
+            <label className="flex items-center gap-1.5 text-xs text-slate-400">
               <input
                 type="checkbox"
                 checked={nuevoModelo}
                 onChange={(event) => setNuevoModelo(event.target.checked)}
+                className="accent-neon-cyan"
               />
               Crear modelo nuevo
             </label>
@@ -203,7 +203,7 @@ function UnitForm({ unidad }: { unidad?: Unidad }) {
         </div>
 
         <div>
-          <label htmlFor="imei" className="mb-1 block text-sm font-medium text-slate-700">
+          <label htmlFor="imei" className="label-neon">
             IMEI
           </label>
           <input
@@ -219,7 +219,7 @@ function UnitForm({ unidad }: { unidad?: Unidad }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="costo" className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="costo" className="label-neon">
               Costo
             </label>
             <input
@@ -235,7 +235,7 @@ function UnitForm({ unidad }: { unidad?: Unidad }) {
             <FieldError message={fieldErrors.costo} />
           </div>
           <div>
-            <label htmlFor="precio" className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="precio" className="label-neon">
               Precio de venta
             </label>
             <input
@@ -253,7 +253,7 @@ function UnitForm({ unidad }: { unidad?: Unidad }) {
         </div>
 
         {generalError && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="alert-error">
             {generalError}
           </p>
         )}
@@ -261,14 +261,14 @@ function UnitForm({ unidad }: { unidad?: Unidad }) {
         <div className="flex items-center justify-end gap-2 pt-2">
           <Link
             to="/inventario"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="btn-outline"
           >
             Cancelar
           </Link>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-neon"
           >
             {submitting ? 'Guardando…' : unidad ? 'Guardar cambios' : 'Guardar equipo'}
           </button>

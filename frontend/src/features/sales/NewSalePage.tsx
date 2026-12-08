@@ -19,8 +19,7 @@ interface PaymentRow {
   referencia: string
 }
 
-const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10'
+const inputClass = 'input-neon'
 
 function toCents(value: string): number {
   const parsed = Number(value)
@@ -134,14 +133,14 @@ export function NewSalePage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Nueva venta</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">Nueva venta</h1>
+          <p className="mt-1 text-sm text-slate-400">
             Buscá equipos por IMEI o modelo, cargá los pagos y emití el recibo.
           </p>
         </div>
         <Link
           to="/ventas"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          className="btn-outline"
         >
           Volver al historial
         </Link>
@@ -149,8 +148,8 @@ export function NewSalePage() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
-          <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="text-sm font-semibold text-slate-900">Agregar equipos</h2>
+          <section className="card-neon animate-fade-up space-y-4 p-5">
+            <h2 className="text-sm font-semibold text-white">Agregar equipos</h2>
 
             <form onSubmit={handleImeiSubmit} className="flex gap-2">
               <input
@@ -163,14 +162,14 @@ export function NewSalePage() {
               <button
                 type="submit"
                 disabled={buscandoImei || imei.trim() === ''}
-                className="shrink-0 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-neon shrink-0"
               >
                 {buscandoImei ? 'Buscando…' : 'Buscar'}
               </button>
             </form>
 
             {lookupError && (
-              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+              <p role="alert" className="alert-error">
                 {lookupError}
               </p>
             )}
@@ -183,9 +182,9 @@ export function NewSalePage() {
               className={inputClass}
             />
 
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+            <div className="overflow-x-auto rounded-xl border border-white/10">
+              <table className="table-neon">
+                <thead>
                   <tr>
                     <th className="px-3 py-2 font-medium">IMEI</th>
                     <th className="px-3 py-2 font-medium">Modelo</th>
@@ -196,7 +195,7 @@ export function NewSalePage() {
                 <tbody className="divide-y divide-slate-100">
                   {disponibles.isPending && (
                     <tr>
-                      <td colSpan={4} className="px-3 py-6 text-center text-slate-500">
+                      <td colSpan={4} className="px-3 py-6 text-center text-slate-400">
                         Cargando equipos…
                       </td>
                     </tr>
@@ -204,7 +203,7 @@ export function NewSalePage() {
 
                   {disponibles.isSuccess && disponibles.data.data.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="px-3 py-6 text-center text-slate-500">
+                      <td colSpan={4} className="px-3 py-6 text-center text-slate-400">
                         No hay equipos disponibles con ese filtro.
                       </td>
                     </tr>
@@ -214,16 +213,16 @@ export function NewSalePage() {
                     const enCarrito = cart.some((item) => item.id === unidad.id)
 
                     return (
-                      <tr key={unidad.id} className="hover:bg-slate-50/70">
-                        <td className="px-3 py-2 font-mono text-xs text-slate-700">
+                      <tr key={unidad.id}>
+                        <td className="px-3 py-2 font-mono text-xs text-slate-300">
                           {unidad.imei}
                         </td>
-                        <td className="px-3 py-2 text-slate-700">
+                        <td className="px-3 py-2 text-slate-300">
                           {unidad.modelo
                             ? `${unidad.modelo.marca} ${unidad.modelo.nombre}`
                             : '—'}
                         </td>
-                        <td className="px-3 py-2 text-right tabular-nums text-slate-900">
+                        <td className="px-3 py-2 text-right tabular-nums text-white">
                           {formatMoney(unidad.precio)}
                         </td>
                         <td className="px-3 py-2 text-right">
@@ -231,7 +230,7 @@ export function NewSalePage() {
                             type="button"
                             disabled={enCarrito}
                             onClick={() => addToCart(unidad)}
-                            className="text-xs font-medium text-slate-700 hover:text-slate-900 disabled:cursor-not-allowed disabled:text-slate-400"
+                            className="text-xs font-medium text-neon-cyan transition hover:text-neon-cyan/80 disabled:cursor-not-allowed disabled:text-slate-400"
                           >
                             {enCarrito ? 'En carrito' : 'Agregar'}
                           </button>
@@ -244,14 +243,14 @@ export function NewSalePage() {
             </div>
           </section>
 
-          <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
+          <section className="card-neon space-y-3 p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">Carrito</h2>
-              <span className="text-xs text-slate-500">{cart.length} equipos</span>
+              <h2 className="text-sm font-semibold text-white">Carrito</h2>
+              <span className="text-xs text-slate-400">{cart.length} equipos</span>
             </div>
 
             {cart.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
+              <p className="rounded-xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-slate-400">
                 Todavía no agregaste equipos.
               </p>
             ) : (
@@ -259,15 +258,15 @@ export function NewSalePage() {
                 {cart.map((unidad) => (
                   <li key={unidad.id} className="flex items-center justify-between gap-3 py-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-900">
+                      <p className="truncate text-sm font-medium text-white">
                         {unidad.modelo
                           ? `${unidad.modelo.marca} ${unidad.modelo.nombre}`
                           : 'Equipo'}
                       </p>
-                      <p className="font-mono text-xs text-slate-500">{unidad.imei}</p>
+                      <p className="font-mono text-xs text-slate-400">{unidad.imei}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
-                      <span className="text-sm tabular-nums text-slate-900">
+                      <span className="text-sm tabular-nums text-white">
                         {formatMoney(unidad.precio)}
                       </span>
                       <button
@@ -275,7 +274,7 @@ export function NewSalePage() {
                         onClick={() =>
                           setCart((current) => current.filter((item) => item.id !== unidad.id))
                         }
-                        className="text-xs font-medium text-red-600 hover:text-red-700"
+                        className="text-xs font-medium text-neon-rose transition hover:text-neon-rose/80"
                       >
                         Quitar
                       </button>
@@ -286,15 +285,15 @@ export function NewSalePage() {
             )}
 
             {fieldErrors.unidad_ids && (
-              <p className="text-xs text-red-600">{fieldErrors.unidad_ids}</p>
+              <p className="text-xs text-neon-rose">{fieldErrors.unidad_ids}</p>
             )}
           </section>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 self-start lg:sticky lg:top-6">
-          <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
+          <section className="card-neon space-y-3 p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">Pagos</h2>
+              <h2 className="text-sm font-semibold text-white">Pagos</h2>
               <button
                 type="button"
                 onClick={() =>
@@ -303,14 +302,14 @@ export function NewSalePage() {
                     { metodo: 'efectivo', monto: '', referencia: '' },
                   ])
                 }
-                className="text-xs font-medium text-slate-700 hover:text-slate-900"
+                className="text-xs font-medium text-neon-cyan transition hover:text-neon-cyan/80"
               >
                 + Agregar pago
               </button>
             </div>
 
             {pagos.map((pago, index) => (
-              <div key={index} className="space-y-2 rounded-lg border border-slate-200 p-3">
+              <div key={index} className="animate-scale-in space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-3">
                 <div className="grid grid-cols-[1fr_120px] gap-2">
                   <select
                     value={pago.metodo}
@@ -348,7 +347,7 @@ export function NewSalePage() {
                     onClick={() =>
                       setPagos((current) => current.filter((_, position) => position !== index))
                     }
-                    className="shrink-0 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="btn-outline shrink-0 px-3 text-xs"
                   >
                     Quitar
                   </button>
@@ -356,31 +355,31 @@ export function NewSalePage() {
               </div>
             ))}
 
-            {fieldErrors.pagos && <p className="text-xs text-red-600">{fieldErrors.pagos}</p>}
+            {fieldErrors.pagos && <p className="text-xs text-neon-rose">{fieldErrors.pagos}</p>}
           </section>
 
-          <section className="space-y-2 rounded-xl border border-slate-200 bg-white p-5">
+          <section className="card-neon space-y-2 p-5">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-500">Total</span>
-              <span className="font-semibold tabular-nums text-slate-900">
+              <span className="text-slate-400">Total</span>
+              <span className="font-semibold tabular-nums text-white">
                 {centsToMoney(totalCents)}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-500">Pagado</span>
-              <span className="tabular-nums text-slate-700">{centsToMoney(pagadoCents)}</span>
+              <span className="text-slate-400">Pagado</span>
+              <span className="tabular-nums text-slate-300">{centsToMoney(pagadoCents)}</span>
             </div>
-            <div className="flex items-center justify-between border-t border-slate-100 pt-2 text-sm">
-              <span className="text-slate-500">
+            <div className="flex items-center justify-between border-t border-white/10 pt-2 text-sm">
+              <span className="text-slate-400">
                 {restanteCents > 0 ? 'Falta' : restanteCents < 0 ? 'Excede' : 'Estado'}
               </span>
               <span
                 className={`font-semibold tabular-nums ${
                   restanteCents === 0
-                    ? 'text-emerald-700'
+                    ? 'text-emerald-300'
                     : restanteCents > 0
-                      ? 'text-amber-700'
-                      : 'text-red-700'
+                      ? 'text-neon-amber'
+                      : 'text-neon-rose'
                 }`}
               >
                 {restanteCents === 0 ? 'Pago completo' : centsToMoney(Math.abs(restanteCents))}
@@ -388,7 +387,7 @@ export function NewSalePage() {
             </div>
 
             {generalError && (
-              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+              <p role="alert" className="alert-error">
                 {generalError}
               </p>
             )}
@@ -396,7 +395,7 @@ export function NewSalePage() {
             <button
               type="submit"
               disabled={crearVenta.isPending}
-              className="mt-2 w-full rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-neon mt-2 w-full"
             >
               {crearVenta.isPending ? 'Registrando venta…' : 'Registrar venta'}
             </button>

@@ -13,13 +13,14 @@ Branch: `feat/inventario` (current) → work-unit commits. Delivery: ask-on-risk
 
 ## Tasks
 
-- **T1** Design system: ink/neon tokens, keyframes and component classes (`btn-neon`, `btn-outline`, `input-neon`, `card-neon`, `table-neon`, …) in `index.css`, plus dark body background, scrollbar and reduced-motion guard.
-- **T2** Shared pieces: page transitions in both layouts, animated counter, loader, status badges, 404 page.
-- **T3** Storefront: store layout/header, catalog hero and cards, checkout, order status.
-- **T4** Admin: shell/sidebar, login, dashboard, inventory trio, sales trio + receipt, orders pages.
-- **T5** Verification: `npm run build` + `npm run lint` clean; manual smoke of `/`, `/checkout`, `/pedido/:token`, `/login`, `/panel` and the admin pages.
+- **T1** Design system: ink/neon tokens, keyframes and component classes (`btn-neon`, `btn-outline`, `input-neon`, `card-neon`, `table-neon`, …) in `index.css`, plus dark body background, scrollbar and reduced-motion guard. Route: inline. Status: done.
+- **T2** Shared pieces: page transitions in both layouts, animated counter, loader, status badges, 404 page. Route: inline. Status: done.
+- **T3** Storefront: store layout/header, catalog hero and cards, checkout, order status. Route: inline. Status: done.
+- **T4** Admin: shell/sidebar, login, dashboard, inventory trio, sales trio + receipt, orders pages. Route: inline. Status: done.
+- **T5** Verification: `npm run build` + `npm run lint` clean. Route: inline. Status: done for build/lint; the visual smoke (open `/`, `/checkout`, `/pedido/:token`, `/login`, `/panel` and the admin pages in the browser) is left to the user because no browser runner exists in this environment.
 
 ## Log
 
 - **L1** (user) "Ahora quiero hacer una app mas interactica con efectos y animaciones ademas utiliza un paleta de colores llamativos"
 - **L2** (user) Scope: "Tienda + panel admin"; palette: "Neón sobre oscuro"; animation: "Interactiva completa".
+- **L3** (decision) Design system lives in `index.css` (`@theme` tokens + `@layer components` classes) so every page reuses the same neon vocabulary; motion respects `prefers-reduced-motion`; the printed receipt keeps its white paper look.

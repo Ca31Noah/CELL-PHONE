@@ -17,10 +17,10 @@ export function ReceiptPage() {
   if (venta.isError) {
     return (
       <div className="mx-auto max-w-md space-y-4 p-6">
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert-error">
           {toApiError(venta.error).message}
         </p>
-        <Link to="/ventas" className="text-sm font-medium text-slate-700 underline">
+        <Link to="/ventas" className="text-sm font-medium text-neon-cyan underline underline-offset-4">
           Volver a ventas
         </Link>
       </div>
@@ -30,8 +30,8 @@ export function ReceiptPage() {
   const data = venta.data
 
   return (
-    <div className="min-h-screen bg-slate-100 py-8 print:bg-white print:py-0">
-      <div className="mx-auto w-[80mm] max-w-full bg-white p-4 font-mono text-[12px] leading-tight text-black shadow-sm print:w-[80mm] print:p-0 print:shadow-none">
+    <div className="min-h-screen py-8 print:bg-white print:py-0">
+      <div className="mx-auto w-[80mm] max-w-full animate-scale-in bg-white p-4 font-mono text-[12px] leading-tight text-black shadow-2xl shadow-neon-violet/10 print:w-[80mm] print:p-0 print:shadow-none">
         <header className="text-center">
           <p className="text-base font-bold tracking-widest">CELL-PHONE</p>
           <p className="text-[11px]">Recibo de venta</p>
@@ -88,14 +88,14 @@ export function ReceiptPage() {
       <div className="mx-auto mt-4 flex w-[80mm] max-w-full justify-between print:hidden">
         <Link
           to="/ventas"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          className="btn-outline"
         >
           Volver
         </Link>
         <button
           type="button"
           onClick={() => window.print()}
-          className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+          className="btn-neon"
         >
           Imprimir
         </button>

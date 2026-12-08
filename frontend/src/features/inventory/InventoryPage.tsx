@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { toApiError } from '@/lib/api'
 import { formatDateTime, formatMoney } from '@/lib/format'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
@@ -11,8 +12,7 @@ import type { EstadoUnidad } from './types'
 
 const PAGE_SIZE = 15
 
-const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10'
+const inputClass = 'input-neon'
 
 export function InventoryPage() {
   const [search, setSearch] = useState('')
@@ -35,11 +35,11 @@ export function InventoryPage() {
   const meta = unidades.data?.meta
 
   const cards = [
-    { label: 'Disponibles', value: resumen?.disponibles, tone: 'text-emerald-700' },
-    { label: 'Reservados', value: resumen?.reservados, tone: 'text-amber-700' },
-    { label: 'Vendidos', value: resumen?.vendidos, tone: 'text-slate-700' },
-    { label: 'Defectuosos', value: resumen?.defectuosos, tone: 'text-red-700' },
-    { label: 'Total', value: resumen?.total, tone: 'text-slate-900' },
+    { label: 'Disponibles', value: resumen?.disponibles, tone: 'text-emerald-300' },
+    { label: 'Reservados', value: resumen?.reservados, tone: 'text-neon-amber' },
+    { label: 'Vendidos', value: resumen?.vendidos, tone: 'text-slate-300' },
+    { label: 'Defectuosos', value: resumen?.defectuosos, tone: 'text-neon-rose' },
+    { label: 'Total', value: resumen?.total, tone: 'text-white' },
   ]
 
   function handleDelete(id: number, imei: string) {
@@ -52,20 +52,20 @@ export function InventoryPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Inventario</h1>
-          <p className="mt-1 text-sm text-slate-500">Alta y seguimiento de equipos por IMEI.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-white">Inventario</h1>
+          <p className="mt-1 text-sm text-slate-400">Alta y seguimiento de equipos por IMEI.</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
             to="/inventario/modelos"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="btn-outline"
           >
             Modelos
           </Link>
           <Link
             to="/inventario/nueva"
-            className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+            className="btn-neon"
           >
             Registrar equipo
           </Link>
@@ -73,11 +73,15 @@ export function InventoryPage() {
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {cards.map((card) => (
-          <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-sm text-slate-500">{card.label}</p>
+        {cards.map((card, index) => (
+          <div
+            key={card.label}
+            style={{ animationDelay: `${index * 60}ms` }}
+            className="card-neon card-neon-hover animate-fade-up p-5"
+          >
+            <p className="text-sm text-slate-400">{card.label}</p>
             <p className={`mt-2 text-3xl font-semibold tabular-nums ${card.tone}`}>
-              {card.value ?? '—'}
+              {card.value !== undefined ? <AnimatedNumber value={card.value} /> : '—'}
             </p>
           </div>
         ))}
@@ -126,21 +130,21 @@ export function InventoryPage() {
       </div>
 
       {unidades.isError && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert-error">
           {toApiError(unidades.error).message}
         </p>
       )}
 
       {eliminar.isError && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert-error">
           {toApiError(eliminar.error).message}
         </p>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="card-neon animate-fade-up overflow-hidden [animation-delay:150ms]">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+          <table className="table-neon">
+            <thead>
               <tr>
                 <th className="px-4 py-3 font-medium">IMEI</th>
                 <th className="px-4 py-3 font-medium">Modelo</th>
@@ -151,10 +155,10 @@ export function InventoryPage() {
                 <th className="px-4 py-3 text-right font-medium">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {unidades.isPending && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
                     Cargando equipos…
                   </td>
                 </tr>
@@ -162,28 +166,28 @@ export function InventoryPage() {
 
               {unidades.isSuccess && unidades.data.data.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
                     No hay equipos que coincidan con el filtro.
                   </td>
                 </tr>
               )}
 
               {unidades.data?.data.map((unidad) => (
-                <tr key={unidad.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3 font-mono text-xs text-slate-700">{unidad.imei}</td>
-                  <td className="px-4 py-3 text-slate-700">
+                <tr key={unidad.id}>
+                  <td className="px-4 py-3 font-mono text-xs text-slate-300">{unidad.imei}</td>
+                  <td className="px-4 py-3 text-slate-300">
                     {unidad.modelo ? `${unidad.modelo.marca} ${unidad.modelo.nombre}` : '—'}
                   </td>
                   <td className="px-4 py-3">
                     <EstadoBadge estado={unidad.estado} />
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-slate-600">
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-400">
                     {formatMoney(unidad.costo)}
                   </td>
-                  <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900">
+                  <td className="px-4 py-3 text-right font-medium tabular-nums text-white">
                     {formatMoney(unidad.precio)}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
+                  <td className="px-4 py-3 text-xs text-slate-400">
                     {formatDateTime(unidad.created_at)}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -191,7 +195,7 @@ export function InventoryPage() {
                       <div className="flex justify-end gap-3">
                         <Link
                           to={`/inventario/${unidad.id}/editar`}
-                          className="text-xs font-medium text-slate-700 hover:text-slate-900"
+                          className="text-xs font-medium text-slate-300 transition hover:text-neon-cyan"
                         >
                           Editar
                         </Link>
@@ -199,7 +203,7 @@ export function InventoryPage() {
                           type="button"
                           onClick={() => handleDelete(unidad.id, unidad.imei)}
                           disabled={eliminar.isPending}
-                          className="text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
+                          className="text-xs font-medium text-neon-rose transition hover:text-neon-rose/80 disabled:opacity-50"
                         >
                           Eliminar
                         </button>
@@ -215,7 +219,7 @@ export function InventoryPage() {
         </div>
 
         {meta && meta.last_page > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
+          <div className="flex items-center justify-between border-t border-white/10 px-4 py-3 text-sm text-slate-400">
             <span>
               Página {meta.current_page} de {meta.last_page} · {meta.total} equipos
             </span>
@@ -224,7 +228,7 @@ export function InventoryPage() {
                 type="button"
                 disabled={meta.current_page <= 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-outline px-3 py-1.5 text-xs"
               >
                 Anterior
               </button>
@@ -232,7 +236,7 @@ export function InventoryPage() {
                 type="button"
                 disabled={meta.current_page >= meta.last_page}
                 onClick={() => setPage((current) => current + 1)}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-outline px-3 py-1.5 text-xs"
               >
                 Siguiente
               </button>
