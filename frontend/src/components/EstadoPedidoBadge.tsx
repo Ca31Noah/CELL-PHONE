@@ -1,17 +1,14 @@
 const styles: Record<string, string> = {
-  pendiente: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-  pagado: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-  entregado: 'bg-slate-100 text-slate-600 ring-slate-500/20',
-  cancelado: 'bg-red-50 text-red-700 ring-red-600/20',
+  pendiente: 'border-neon-amber/30 bg-neon-amber/10 text-neon-amber',
+  pagado: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300',
+  entregado: 'border-neon-violet/30 bg-neon-violet/10 text-neon-violet',
+  cancelado: 'border-neon-rose/30 bg-neon-rose/10 text-neon-rose',
 }
 
 export function EstadoPedidoBadge({ estado, label }: { estado: string; label: string }) {
   return (
-    <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${
-        styles[estado] ?? styles.cancelado
-      }`}
-    >
+    <span className={`chip-neon ${styles[estado] ?? styles.cancelado}`}>
+      <span className="size-1.5 rounded-full bg-current" />
       {label}
     </span>
   )

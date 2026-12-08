@@ -2,6 +2,128 @@
 
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Neon-on-dark palette */
+  --color-ink-950: #06060f;
+  --color-ink-900: #0a0a18;
+  --color-ink-800: #101024;
+  --color-ink-700: #191933;
+
+  --color-neon-cyan: #22d3ee;
+  --color-neon-violet: #a78bfa;
+  --color-neon-magenta: #e879f9;
+  --color-neon-lime: #a3e635;
+  --color-neon-amber: #fbbf24;
+  --color-neon-rose: #fb7185;
+
+  --shadow-glow-cyan: 0 0 24px rgb(34 211 238 / 0.25);
+  --shadow-glow-violet: 0 0 24px rgb(167 139 250 / 0.28);
+  --shadow-glow-magenta: 0 0 24px rgb(232 121 249 / 0.25);
+
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.45s ease-out both;
+  --animate-scale-in: scale-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-page-in: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 8s ease-in-out infinite;
+  --animate-float-slow: float 13s ease-in-out infinite;
+  --animate-glow-pulse: glow-pulse 4s ease-in-out infinite;
+  --animate-gradient-x: gradient-x 6s ease infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-pop: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) translateX(0);
+    }
+    50% {
+      transform: translateY(-18px) translateX(8px);
+    }
+  }
+
+  @keyframes glow-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+
+  @keyframes gradient-x {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-150%) skewX(-15deg);
+    }
+    to {
+      transform: translateX(250%) skewX(-15deg);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 html,
@@ -11,11 +133,123 @@ body,
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-ink-950 text-slate-200 antialiased;
+  background-image:
+    radial-gradient(1100px 700px at 85% -10%, rgb(167 139 250 / 0.14), transparent 60%),
+    radial-gradient(900px 600px at -10% 25%, rgb(34 211 238 / 0.12), transparent 55%),
+    radial-gradient(800px 500px at 55% 110%, rgb(232 121 249 / 0.1), transparent 60%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgb(167 139 250 / 0.35);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-700) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink-700);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #26264d;
+}
+
+/* Native dropdown lists render on the OS surface: keep them readable on dark. */
+select option {
+  background-color: var(--color-ink-900);
+  color: #e2e8f0;
+}
+
+@layer components {
+  .card-neon {
+    @apply rounded-2xl border border-white/10 bg-ink-900/80 backdrop-blur-sm;
+  }
+
+  .card-neon-hover {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:border-neon-violet/40 hover:shadow-glow-violet;
+  }
+
+  .btn-neon {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neon-cyan via-neon-violet to-neon-magenta bg-[length:200%_auto] px-4 py-2 text-sm font-semibold text-ink-950 transition-all duration-300 hover:bg-right hover:shadow-glow-cyan active:scale-95 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 transition-all duration-300 hover:border-neon-cyan/50 hover:bg-white/10 hover:text-white hover:shadow-glow-cyan active:scale-95 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-neon-rose/30 bg-neon-rose/10 px-4 py-2 text-sm font-medium text-neon-rose transition-all duration-300 hover:bg-neon-rose/20 hover:shadow-[0_0_24px_rgb(251_113_133/0.25)] active:scale-95 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .input-neon {
+    @apply w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100 outline-none transition duration-300 placeholder:text-slate-500 focus:border-neon-cyan/60 focus:bg-white/10 focus:ring-2 focus:ring-neon-cyan/20;
+  }
+
+  .label-neon {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-neon-cyan via-neon-violet to-neon-magenta bg-clip-text text-transparent;
+  }
+
+  .alert-error {
+    @apply animate-pop rounded-xl border border-neon-rose/30 bg-neon-rose/10 px-3 py-2 text-sm text-neon-rose;
+  }
+
+  .alert-success {
+    @apply animate-pop rounded-xl border border-neon-lime/30 bg-neon-lime/10 px-3 py-2 text-sm text-neon-lime;
+  }
+
+  .table-neon {
+    @apply w-full text-sm;
+    thead {
+      @apply text-left text-xs uppercase tracking-wider text-slate-400;
+    }
+    th {
+      @apply px-4 py-3 font-medium;
+    }
+    tbody tr {
+      @apply border-t border-white/5 transition-colors duration-200 hover:bg-white/[0.04];
+    }
+    td {
+      @apply px-4 py-3;
+    }
+  }
+
+  .chip-neon {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium;
+  }
 }
 
 @media print {
   @page {
     margin: 6mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

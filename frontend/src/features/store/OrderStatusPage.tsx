@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 
+import { EstadoPedidoBadge } from '@/components/EstadoPedidoBadge'
 import { FullScreenLoader } from '@/components/FullScreenLoader'
 import { toApiError } from '@/lib/api'
 import { formatDateTime, formatMoney } from '@/lib/format'
@@ -18,11 +19,11 @@ export function OrderStatusPage() {
 
   if (pedido.isError) {
     return (
-      <div className="mx-auto max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-6 text-center">
-        <p role="alert" className="text-sm text-slate-600">
+      <div className="card-neon mx-auto max-w-md animate-fade-up space-y-4 p-6 text-center">
+        <p role="alert" className="text-sm text-slate-400">
           No encontramos ese pedido o el enlace ya no es válido.
         </p>
-        <Link to="/" className="text-sm font-medium text-slate-900 underline">
+        <Link to="/" className="text-sm font-medium text-neon-cyan underline underline-offset-4">
           Volver a la tienda
         </Link>
       </div>
@@ -40,35 +41,33 @@ export function OrderStatusPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
             Pedido {data.numero}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-400">
             Creado {formatDateTime(data.creado_en)}
           </p>
         </div>
-        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-500/20">
-          {data.estado_label}
-        </span>
+        <EstadoPedidoBadge estado={data.estado} label={data.estado_label} />
       </header>
 
       {data.estado === 'pendiente' && (
-        <section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-5">
-          <h2 className="text-sm font-semibold text-amber-900">Pago pendiente</h2>
-          <p className="text-sm text-amber-800">
+        <section className="animate-fade-up space-y-3 rounded-2xl border border-neon-amber/30 bg-neon-amber/10 p-5 shadow-[0_0_30px_rgb(251_191_36/0.08)]">
+          <h2 className="text-sm font-semibold text-neon-amber">Pago pendiente</h2>
+          <p className="text-sm text-amber-200/80">
             Reservamos tus equipos. Completá el pago para confirmar el pedido.
           </p>
 
-          <div className="rounded-lg border border-amber-200 bg-white p-4">
+          <div className="rounded-xl border border-white/10 bg-ink-950/60 p-4">
             <p className="text-xs uppercase tracking-wide text-slate-400">
               Simulación de MercadoPago
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-400">
               MercadoPago todavía no está conectado: no se cobra dinero real.
             </p>
             <div className="mt-3 flex items-center justify-between">
-              <span className="text-sm text-slate-500">Total a pagar</span>
-              <span className="text-xl font-semibold tabular-nums text-slate-900">
+              <span className="text-sm text-slate-400">Total a pagar</span>
+              <span className="text-gradient text-xl font-semibold tabular-nums">
                 {formatMoney(data.total)}
               </span>
             </div>
@@ -77,7 +76,7 @@ export function OrderStatusPage() {
                 type="button"
                 disabled={pagar.isPending}
                 onClick={() => pagar.mutate()}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-neon"
               >
                 {pagar.isPending ? 'Procesando pago…' : 'Pagar ahora (simulado)'}
               </button>
@@ -85,7 +84,7 @@ export function OrderStatusPage() {
                 type="button"
                 disabled={cancelar.isPending}
                 onClick={() => cancelar.mutate()}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-outline"
               >
                 {cancelar.isPending ? 'Cancelando…' : 'Cancelar pedido'}
               </button>
@@ -93,7 +92,7 @@ export function OrderStatusPage() {
           </div>
 
           {actionError && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-sm text-neon-rose">
               {actionError}
             </p>
           )}
@@ -101,7 +100,7 @@ export function OrderStatusPage() {
       )}
 
       {data.estado === 'pagado' && (
-        <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
+        <section className="alert-success animate-fade-up p-5">
           <p className="font-semibold">¡Pago acreditado!</p>
           <p className="mt-1">
             Referencia {data.referencia_pago ?? '—'}. Te esperamos para{' '}
@@ -113,34 +112,34 @@ export function OrderStatusPage() {
       )}
 
       {data.estado === 'entregado' && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+        <section className="card-neon animate-fade-up p-5 text-sm text-slate-400">
           Pedido entregado. ¡Gracias por tu compra!
         </section>
       )}
 
       {data.estado === 'cancelado' && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+        <section className="card-neon animate-fade-up p-5 text-sm text-slate-400">
           Pedido cancelado. Los equipos volvieron al stock.
         </section>
       )}
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+      <section className="card-neon animate-fade-up overflow-hidden [animation-delay:80ms]">
+        <table className="table-neon">
+          <thead>
             <tr>
-              <th className="px-4 py-3 font-medium">Equipo</th>
-              <th className="px-4 py-3 font-medium">IMEI</th>
-              <th className="px-4 py-3 text-right font-medium">Precio</th>
+              <th>Equipo</th>
+              <th>IMEI</th>
+              <th className="text-right">Precio</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody>
             {data.items.map((item) => (
               <tr key={item.id}>
-                <td className="px-4 py-3 text-slate-700">{item.unidad.modelo ?? 'Equipo'}</td>
-                <td className="px-4 py-3 font-mono text-xs text-slate-600">
+                <td className="text-slate-300">{item.unidad.modelo ?? 'Equipo'}</td>
+                <td className="font-mono text-xs text-slate-400">
                   {item.unidad.imei}
                 </td>
-                <td className="px-4 py-3 text-right tabular-nums text-slate-900">
+                <td className="text-right tabular-nums text-white">
                   {formatMoney(item.precio)}
                 </td>
               </tr>
@@ -148,16 +147,16 @@ export function OrderStatusPage() {
           </tbody>
         </table>
 
-        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3">
-          <span className="text-sm text-slate-500">Total</span>
-          <span className="text-lg font-semibold tabular-nums text-slate-900">
+        <div className="flex items-center justify-between border-t border-white/10 px-4 py-3">
+          <span className="text-sm text-slate-400">Total</span>
+          <span className="text-gradient text-lg font-semibold tabular-nums">
             {formatMoney(data.total)}
           </span>
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
-        <h2 className="text-sm font-semibold text-slate-900">Datos del pedido</h2>
+      <section className="card-neon animate-fade-up p-5 text-sm text-slate-400 [animation-delay:120ms]">
+        <h2 className="text-sm font-semibold text-white">Datos del pedido</h2>
         <dl className="mt-3 grid gap-1 sm:grid-cols-2">
           <div>
             <dt className="text-xs text-slate-400">Cliente</dt>
@@ -180,7 +179,7 @@ export function OrderStatusPage() {
         </dl>
       </section>
 
-      <Link to="/" className="inline-block text-sm font-medium text-slate-700 underline">
+      <Link to="/" className="inline-block text-sm font-medium text-neon-cyan underline underline-offset-4">
         Volver a la tienda
       </Link>
     </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { toApiError } from '@/lib/api'
 
@@ -47,19 +47,28 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">CELL-PHONE</h1>
-          <p className="mt-1 text-sm text-slate-500">Sistema de ventas</p>
+    <div className="relative flex min-h-full items-center justify-center overflow-hidden px-4 py-12">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-24 right-0 size-72 animate-float rounded-full bg-neon-violet/20 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 -left-20 size-80 animate-float-slow rounded-full bg-neon-cyan/15 blur-3xl"
+      />
+
+      <div className="relative w-full max-w-sm">
+        <div className="mb-8 animate-fade-up text-center">
+          <h1 className="text-gradient text-3xl font-bold tracking-tight">CELL-PHONE</h1>
+          <p className="mt-1 text-sm text-slate-400">Sistema de ventas</p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+          className="card-neon animate-scale-in space-y-4 p-6 shadow-glow-violet [animation-delay:100ms]"
         >
           <div>
-            <label htmlFor="email" className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="email" className="label-neon">
               Email
             </label>
             <input
@@ -69,12 +78,12 @@ export function LoginPage() {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className="input-neon"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="password" className="label-neon">
               Contraseña
             </label>
             <input
@@ -84,24 +93,26 @@ export function LoginPage() {
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className="input-neon"
             />
           </div>
 
           {error && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="alert-error">
               {error}
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <button type="submit" disabled={submitting} className="btn-neon w-full">
             {submitting ? 'Ingresando…' : 'Ingresar'}
           </button>
         </form>
+
+        <p className="mt-6 animate-fade-up text-center text-sm text-slate-400 [animation-delay:200ms]">
+          <Link to="/" className="transition hover:text-neon-cyan">
+            ← Volver a la tienda
+          </Link>
+        </p>
       </div>
     </div>
   )
