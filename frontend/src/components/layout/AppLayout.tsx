@@ -3,12 +3,12 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
 
 const navigation = [
-  { to: '/', label: 'Panel', end: true },
+  { to: '/panel', label: 'Panel', end: true },
   { to: '/inventario', label: 'Inventario', end: false },
   { to: '/ventas', label: 'Ventas', end: false },
   { to: '/ventas/nueva', label: 'Nueva venta', end: false },
   { to: '/pedidos', label: 'Pedidos online', end: false },
-  { to: '/tienda', label: 'Tienda online', end: false },
+  { to: '/', label: 'Tienda online', end: true },
 ]
 
 export function AppLayout() {

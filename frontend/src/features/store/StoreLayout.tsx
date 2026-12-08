@@ -9,13 +9,13 @@ function StoreHeader() {
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
-        <Link to="/tienda" className="text-lg font-semibold tracking-tight text-slate-900">
+        <Link to="/" className="text-lg font-semibold tracking-tight text-slate-900">
           CELL-PHONE
         </Link>
 
         <nav className="flex items-center gap-5 text-sm">
           <Link
-            to="/tienda/checkout"
+            to="/checkout"
             className="font-medium text-slate-700 transition hover:text-slate-900"
           >
             Carrito

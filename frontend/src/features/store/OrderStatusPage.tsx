@@ -22,7 +22,7 @@ export function OrderStatusPage() {
         <p role="alert" className="text-sm text-slate-600">
           No encontramos ese pedido o el enlace ya no es válido.
         </p>
-        <Link to="/tienda" className="text-sm font-medium text-slate-900 underline">
+        <Link to="/" className="text-sm font-medium text-slate-900 underline">
           Volver a la tienda
         </Link>
       </div>
@@ -180,7 +180,7 @@ export function OrderStatusPage() {
         </dl>
       </section>
 
-      <Link to="/tienda" className="inline-block text-sm font-medium text-slate-700 underline">
+      <Link to="/" className="inline-block text-sm font-medium text-slate-700 underline">
         Volver a la tienda
       </Link>
     </div>

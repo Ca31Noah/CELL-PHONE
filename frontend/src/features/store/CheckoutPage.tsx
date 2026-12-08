@@ -33,7 +33,7 @@ export function CheckoutPage() {
       <div className="mx-auto max-w-md rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
         <p className="text-sm text-slate-500">Tu carrito está vacío.</p>
         <Link
-          to="/tienda"
+          to="/"
           className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
         >
           Ver celulares
@@ -63,7 +63,7 @@ export function CheckoutPage() {
       })
 
       cart.clear()
-      navigate(`/tienda/pedido/${pedido.token}`)
+      navigate(`/pedido/${pedido.token}`)
     } catch (error) {
       setFieldErrors(toFieldErrors(error))
       setGeneralError(toApiError(error).message)
@@ -79,7 +79,7 @@ export function CheckoutPage() {
             Dejanos tus datos y reservamos los equipos para el pago.
           </p>
         </div>
-        <Link to="/tienda" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+        <Link to="/" className="text-sm font-medium text-slate-600 hover:text-slate-900">
           Seguir comprando
         </Link>
       </header>

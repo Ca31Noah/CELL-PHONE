@@ -21,7 +21,7 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const redirectTo = (location.state as LocationState | null)?.from?.pathname ?? '/'
+  const redirectTo = (location.state as LocationState | null)?.from?.pathname ?? '/panel'
 
   if (status === 'authenticated') {
     return <Navigate to={redirectTo} replace />

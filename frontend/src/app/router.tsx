@@ -17,6 +17,7 @@ import { CheckoutPage } from '@/features/store/CheckoutPage'
 import { OrderStatusPage } from '@/features/store/OrderStatusPage'
 import { StoreLayout } from '@/features/store/StoreLayout'
 import { StorePage } from '@/features/store/StorePage'
+import { LegacyStoreRedirect } from '@/routes/LegacyStoreRedirect'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 
 export const router = createBrowserRouter([
@@ -25,14 +26,18 @@ export const router = createBrowserRouter([
     element: <LoginPage />,
   },
   {
-    // Public storefront: customers do not need an account.
-    path: '/tienda',
+    // Public storefront at the site root: customers do not need an account.
+    path: '/',
     element: <StoreLayout />,
     children: [
       { index: true, element: <StorePage /> },
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'pedido/:token', element: <OrderStatusPage /> },
     ],
+  },
+  {
+    path: '/tienda/*',
+    element: <LegacyStoreRedirect />,
   },
   {
     element: <ProtectedRoute />,
@@ -42,7 +47,7 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <DashboardPage /> },
+          { path: 'panel', element: <DashboardPage /> },
           { path: 'inventario', element: <InventoryPage /> },
           { path: 'inventario/nueva', element: <UnitFormPage /> },
           { path: 'inventario/modelos', element: <ModelosPage /> },
