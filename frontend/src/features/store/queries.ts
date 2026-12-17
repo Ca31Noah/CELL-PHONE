@@ -4,17 +4,27 @@ import {
   cancelarPedidoPublico,
   crearPedido,
   fetchCatalogo,
+  fetchModeloPublico,
   fetchPedidoPublico,
   pagarPedidoSimulado,
 } from './api'
 
 export const storeKeys = {
   catalogo: ['store', 'catalogo'] as const,
+  modelo: (id: number) => ['store', 'modelo', id] as const,
   pedido: (token: string) => ['store', 'pedido', token] as const,
 }
 
 export function useCatalogo() {
   return useQuery({ queryKey: storeKeys.catalogo, queryFn: fetchCatalogo })
+}
+
+export function useModeloPublico(id: number) {
+  return useQuery({
+    queryKey: storeKeys.modelo(id),
+    queryFn: () => fetchModeloPublico(id),
+    enabled: Number.isFinite(id),
+  })
 }
 
 export function usePedidoPublico(token: string) {

@@ -60,10 +60,10 @@ export function SaleDetailPage() {
     <div className="max-w-3xl space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
             Venta {data.numero ?? `#${data.id}`}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {formatDateTime(data.fecha)} · {data.vendedor?.name ?? 'Vendedor desconocido'}
           </p>
         </div>
@@ -101,11 +101,11 @@ export function SaleDetailPage() {
 
               return (
                 <tr key={item.id} className="align-top">
-                  <td className="px-4 py-3 text-slate-300">{item.unidad?.modelo ?? 'Equipo'}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-400">
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{item.unidad?.modelo ?? 'Equipo'}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">
                     {item.unidad?.imei ?? '—'}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-white">
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-900 dark:text-white">
                     {formatMoney(item.precio)}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -114,8 +114,8 @@ export function SaleDetailPage() {
                         <span className="chip-neon border-neon-rose/30 bg-neon-rose/10 text-neon-rose">
                           Devuelto
                         </span>
-                        <p className="max-w-48 text-xs text-slate-400">{devolucion.motivo}</p>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="max-w-48 text-xs text-slate-500 dark:text-slate-400">{devolucion.motivo}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
                           {formatDateTime(devolucion.fecha)}
                         </p>
                       </div>
@@ -132,7 +132,7 @@ export function SaleDetailPage() {
                         Devolver
                       </button>
                     ) : (
-                      <span className="text-xs text-slate-400">Registrando…</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">Registrando…</span>
                     )}
                   </td>
                 </tr>
@@ -141,7 +141,7 @@ export function SaleDetailPage() {
 
             {returningItemId !== null && (
               <tr>
-                <td colSpan={4} className="bg-white/[0.03] px-4 py-4">
+                <td colSpan={4} className="bg-slate-100 px-4 py-4 dark:bg-slate-800/60">
                   <div className="flex flex-wrap items-start gap-2">
                     <input
                       value={motivo}
@@ -168,7 +168,7 @@ export function SaleDetailPage() {
                       Cancelar
                     </button>
                   </div>
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     El equipo queda marcado como defectuoso y no vuelve al stock.
                   </p>
                   {returnError && (
@@ -184,23 +184,23 @@ export function SaleDetailPage() {
       </section>
 
       <section className="card-neon animate-fade-up p-5 [animation-delay:80ms]">
-        <h2 className="text-sm font-semibold text-white">Pagos</h2>
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Pagos</h2>
         <ul className="mt-3 divide-y divide-white/5">
           {data.pagos?.map((pago) => (
             <li key={pago.id} className="flex items-center justify-between gap-3 py-2 text-sm">
               <div>
-                <p className="text-slate-300">{pago.metodo_label}</p>
+                <p className="text-slate-600 dark:text-slate-300">{pago.metodo_label}</p>
                 {pago.referencia && (
-                  <p className="text-xs text-slate-400">Referencia: {pago.referencia}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Referencia: {pago.referencia}</p>
                 )}
               </div>
-              <span className="tabular-nums text-white">{formatMoney(pago.monto)}</span>
+              <span className="tabular-nums text-slate-900 dark:text-white">{formatMoney(pago.monto)}</span>
             </li>
           ))}
         </ul>
 
-        <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-          <span className="text-sm font-medium text-slate-400">Total</span>
+        <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
+          <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Total</span>
           <span className="text-gradient text-xl font-semibold tabular-nums">
             {formatMoney(data.total)}
           </span>

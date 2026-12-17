@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
+import { TablePagination } from '@/components/TablePagination'
 import { toApiError } from '@/lib/api'
 import { formatDateTime, formatMoney } from '@/lib/format'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
@@ -10,8 +10,25 @@ import { useVentas } from './queries'
 const PAGE_SIZE = 15
 
 export function SalesPage() {
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
+  const [params, setParams] = useSearchParams()
+
+  const search = params.get('q') ?? ''
+  const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
+
+  function update(next: Record<string, string | number | undefined>) {
+    const updated = new URLSearchParams(params)
+
+    for (const [key, value] of Object.entries(next)) {
+      if (value === undefined || value === '') {
+        updated.delete(key)
+      } else {
+        updated.set(key, String(value))
+      }
+    }
+
+    setParams(updated, { replace: true })
+  }
+
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
   const ventas = useVentas({ search: debouncedSearch || undefined, page, per_page: PAGE_SIZE })
 
@@ -21,8 +38,8 @@ export function SalesPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Ventas</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Ventas</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Historial de ventas con sus recibos y medios de pago.
           </p>
         </div>
@@ -35,16 +52,24 @@ export function SalesPage() {
         </Link>
       </header>
 
-      <input
-        type="search"
-        value={search}
-        onChange={(event) => {
-          setSearch(event.target.value)
-          setPage(1)
-        }}
-        placeholder="Buscar por número de venta o IMEI…"
-        className="input-neon w-full max-w-md"
-      />
+      <div className="flex flex-wrap items-center gap-3">
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => update({ q: event.target.value, page: undefined })}
+          placeholder="Buscar por número de venta o IMEI…"
+          className="input-neon w-full max-w-md"
+        />
+        {search !== '' && (
+          <button
+            type="button"
+            onClick={() => setParams(new URLSearchParams(), { replace: true })}
+            className="btn-outline whitespace-nowrap text-xs"
+          >
+            Limpiar búsqueda
+          </button>
+        )}
+      </div>
 
       {ventas.isError && (
         <p role="alert" className="alert-error">
@@ -68,7 +93,7 @@ export function SalesPage() {
             <tbody>
               {ventas.isPending && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
                     Cargando ventas…
                   </td>
                 </tr>
@@ -76,7 +101,7 @@ export function SalesPage() {
 
               {ventas.isSuccess && ventas.data.data.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
                     Todavía no hay ventas registradas.
                   </td>
                 </tr>
@@ -84,30 +109,30 @@ export function SalesPage() {
 
               {ventas.data?.data.map((venta) => (
                 <tr key={venta.id}>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-300">
+                  <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">
                     {venta.numero ?? `#${venta.id}`}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-400">
+                  <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                     {formatDateTime(venta.fecha)}
                   </td>
-                  <td className="px-4 py-3 text-slate-300">{venta.vendedor?.name ?? '—'}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-slate-400">
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{venta.vendedor?.name ?? '—'}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-500 dark:text-slate-400">
                     {venta.items_count ?? '—'}
                   </td>
-                  <td className="px-4 py-3 text-right font-medium tabular-nums text-white">
+                  <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900 dark:text-white">
                     {formatMoney(venta.total)}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-3">
                       <Link
                         to={`/ventas/${venta.id}`}
-                        className="text-xs font-medium text-slate-300 transition hover:text-neon-cyan"
+                        className="text-xs font-medium text-slate-600 dark:text-slate-300 transition hover:text-neon-cyan"
                       >
                         Ver
                       </Link>
                       <Link
                         to={`/ventas/${venta.id}/recibo`}
-                        className="text-xs font-medium text-slate-300 transition hover:text-neon-cyan"
+                        className="text-xs font-medium text-slate-600 dark:text-slate-300 transition hover:text-neon-cyan"
                       >
                         Recibo
                       </Link>
@@ -119,31 +144,11 @@ export function SalesPage() {
           </table>
         </div>
 
-        {meta && meta.last_page > 1 && (
-          <div className="flex items-center justify-between border-t border-white/10 px-4 py-3 text-sm text-slate-400">
-            <span>
-              Página {meta.current_page} de {meta.last_page} · {meta.total} ventas
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={meta.current_page <= 1}
-                onClick={() => setPage((current) => Math.max(1, current - 1))}
-                className="btn-outline px-3 py-1.5 text-xs"
-              >
-                Anterior
-              </button>
-              <button
-                type="button"
-                disabled={meta.current_page >= meta.last_page}
-                onClick={() => setPage((current) => current + 1)}
-                className="btn-outline px-3 py-1.5 text-xs"
-              >
-                Siguiente
-              </button>
-            </div>
-          </div>
-        )}
+        <TablePagination
+          meta={meta}
+          onPageChange={(next) => update({ page: next === 1 ? undefined : next })}
+          itemLabel="ventas"
+        />
       </div>
     </div>
   )

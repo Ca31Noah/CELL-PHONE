@@ -54,6 +54,26 @@ class TiendaTest extends TestCase
             ->assertJsonPath('data.0.precio_desde', '150.00');
     }
 
+    public function test_public_model_detail_exposes_stock_and_price_range(): void
+    {
+        $modelo = $this->modeloConUnidades(2, 150);
+        Unidad::factory()->for($modelo)->create(['estado' => 'disponible', 'precio' => 200]);
+        Unidad::factory()->for($modelo)->vendido()->create(['precio' => 999]);
+
+        $this->getJson("/api/store/modelos/{$modelo->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $modelo->id)
+            ->assertJsonPath('data.disponibles', 3)
+            ->assertJsonPath('data.precio_desde', '150.00')
+            ->assertJsonPath('data.precio_hasta', '200.00')
+            ->assertJsonPath('data.fotos', []);
+    }
+
+    public function test_public_model_detail_returns_404_for_unknown_model(): void
+    {
+        $this->getJson('/api/store/modelos/999')->assertNotFound();
+    }
+
     public function test_customer_places_an_order_and_units_are_reserved(): void
     {
         $modelo = $this->modeloConUnidades(3, 100);

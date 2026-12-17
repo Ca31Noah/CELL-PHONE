@@ -5,6 +5,7 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { NotFoundPage } from '@/features/errors/NotFoundPage'
 import { InventoryPage } from '@/features/inventory/InventoryPage'
+import { ModeloFormPage } from '@/features/inventory/ModeloFormPage'
 import { ModelosPage } from '@/features/inventory/ModelosPage'
 import { UnitFormPage } from '@/features/inventory/UnitFormPage'
 import { OrderDetailPage } from '@/features/orders/OrderDetailPage'
@@ -15,6 +16,7 @@ import { SaleDetailPage } from '@/features/sales/SaleDetailPage'
 import { SalesPage } from '@/features/sales/SalesPage'
 import { CheckoutPage } from '@/features/store/CheckoutPage'
 import { OrderStatusPage } from '@/features/store/OrderStatusPage'
+import { ProductoPage } from '@/features/store/ProductoPage'
 import { StoreLayout } from '@/features/store/StoreLayout'
 import { StorePage } from '@/features/store/StorePage'
 import { LegacyStoreRedirect } from '@/routes/LegacyStoreRedirect'
@@ -31,6 +33,7 @@ export const router = createBrowserRouter([
     element: <StoreLayout />,
     children: [
       { index: true, element: <StorePage /> },
+      { path: 'modelo/:modeloId', element: <ProductoPage /> },
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'pedido/:token', element: <OrderStatusPage /> },
     ],
@@ -51,6 +54,7 @@ export const router = createBrowserRouter([
           { path: 'inventario', element: <InventoryPage /> },
           { path: 'inventario/nueva', element: <UnitFormPage /> },
           { path: 'inventario/modelos', element: <ModelosPage /> },
+          { path: 'inventario/modelos/:modeloId/editar', element: <ModeloFormPage /> },
           { path: 'inventario/:unidadId/editar', element: <UnitFormPage /> },
           { path: 'ventas', element: <SalesPage /> },
           { path: 'ventas/nueva', element: <NewSalePage /> },

@@ -19,10 +19,12 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => $email],
             [
-                'name' => env('ADMIN_NAME', 'Dueno'),
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'password')),
+                'name' => env('ADMIN_NAME', 'Carlos'),
+                'password' => Hash::make(env('ADMIN_PASSWORD', 'carl3101..')),
                 'role' => UserRole::Admin,
             ],
         );
+
+        $this->call(CatalogoSeeder::class);
     }
 }

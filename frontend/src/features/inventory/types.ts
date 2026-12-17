@@ -1,11 +1,19 @@
 export type EstadoUnidad = 'disponible' | 'reservado' | 'vendido' | 'defectuoso'
 
+export interface ModeloFoto {
+  id: number
+  modelo_id: number
+  url: string
+  orden: number
+}
+
 export interface Modelo {
   id: number
   marca: string
   nombre: string
   nombre_completo?: string
   unidades_count?: number
+  fotos?: ModeloFoto[]
   created_at: string | null
 }
 

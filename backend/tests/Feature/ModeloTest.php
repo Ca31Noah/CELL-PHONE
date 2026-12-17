@@ -58,6 +58,18 @@ class ModeloTest extends TestCase
             ->assertJsonValidationErrors(['nombre']);
     }
 
+    public function test_owner_shows_a_model_with_its_photos(): void
+    {
+        $modelo = Modelo::factory()->create(['marca' => 'Apple', 'nombre' => 'iPhone 15']);
+
+        $this->actingAsOwner()
+            ->getJson("/api/modelos/{$modelo->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $modelo->id)
+            ->assertJsonPath('data.marca', 'Apple')
+            ->assertJsonPath('data.fotos', []);
+    }
+
     public function test_owner_updates_a_model(): void
     {
         $modelo = Modelo::factory()->create(['marca' => 'Moto', 'nombre' => 'G24']);

@@ -23,6 +23,7 @@ class CatalogoModeloResource extends JsonResource
             'nombre_completo' => $this->nombreCompleto(),
             'disponibles' => $this->unidades->count(),
             'precio_desde' => $this->unidades->min('precio'),
+            'foto' => $this->fotos->first()?->url(),
         ];
     }
 }

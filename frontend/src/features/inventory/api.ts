@@ -2,6 +2,7 @@ import { api } from '@/lib/api'
 
 import type {
   Modelo,
+  ModeloFoto,
   ModeloPayload,
   Unidad,
   UnidadFilters,
@@ -49,6 +50,11 @@ export async function fetchModelos(search?: string): Promise<Modelo[]> {
   return data.data
 }
 
+export async function fetchModelo(id: number): Promise<Modelo> {
+  const { data } = await api.get<DataEnvelope<Modelo>>(`/api/modelos/${id}`)
+  return data.data
+}
+
 export async function createModelo(payload: ModeloPayload): Promise<Modelo> {
   const { data } = await api.post<DataEnvelope<Modelo>>('/api/modelos', payload)
   return data.data
@@ -61,4 +67,16 @@ export async function updateModelo(id: number, payload: ModeloPayload): Promise<
 
 export async function deleteModelo(id: number): Promise<void> {
   await api.delete(`/api/modelos/${id}`)
+}
+
+export async function uploadModeloFoto(modeloId: number, file: File): Promise<ModeloFoto> {
+  const form = new FormData()
+  form.append('foto', file)
+
+  const { data } = await api.post<DataEnvelope<ModeloFoto>>(`/api/modelos/${modeloId}/fotos`, form)
+  return data.data
+}
+
+export async function deleteModeloFoto(modeloId: number, fotoId: number): Promise<void> {
+  await api.delete(`/api/modelos/${modeloId}/fotos/${fotoId}`)
 }

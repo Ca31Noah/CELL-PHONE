@@ -20,7 +20,7 @@ export function OrderStatusPage() {
   if (pedido.isError) {
     return (
       <div className="card-neon mx-auto max-w-md animate-fade-up space-y-4 p-6 text-center">
-        <p role="alert" className="text-sm text-slate-400">
+        <p role="alert" className="text-sm text-slate-500">
           No encontramos ese pedido o el enlace ya no es válido.
         </p>
         <Link to="/" className="text-sm font-medium text-neon-cyan underline underline-offset-4">
@@ -41,10 +41,10 @@ export function OrderStatusPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
             Pedido {data.numero}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             Creado {formatDateTime(data.creado_en)}
           </p>
         </div>
@@ -54,19 +54,19 @@ export function OrderStatusPage() {
       {data.estado === 'pendiente' && (
         <section className="animate-fade-up space-y-3 rounded-2xl border border-neon-amber/30 bg-neon-amber/10 p-5 shadow-[0_0_30px_rgb(251_191_36/0.08)]">
           <h2 className="text-sm font-semibold text-neon-amber">Pago pendiente</h2>
-          <p className="text-sm text-amber-200/80">
+          <p className="text-sm text-amber-700">
             Reservamos tus equipos. Completá el pago para confirmar el pedido.
           </p>
 
-          <div className="rounded-xl border border-white/10 bg-ink-950/60 p-4">
-            <p className="text-xs uppercase tracking-wide text-slate-400">
+          <div className="rounded-xl border border-slate-200 bg-white/60 p-4">
+            <p className="text-xs uppercase tracking-wide text-slate-500">
               Simulación de MercadoPago
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               MercadoPago todavía no está conectado: no se cobra dinero real.
             </p>
             <div className="mt-3 flex items-center justify-between">
-              <span className="text-sm text-slate-400">Total a pagar</span>
+              <span className="text-sm text-slate-500">Total a pagar</span>
               <span className="text-gradient text-xl font-semibold tabular-nums">
                 {formatMoney(data.total)}
               </span>
@@ -100,7 +100,11 @@ export function OrderStatusPage() {
       )}
 
       {data.estado === 'pagado' && (
-        <section className="alert-success animate-fade-up p-5">
+        <section className="alert-success animate-bounce-in relative overflow-hidden p-5">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -right-6 -top-6 size-24 animate-pulse-ring rounded-full border border-neon-lime/40"
+          />
           <p className="font-semibold">¡Pago acreditado!</p>
           <p className="mt-1">
             Referencia {data.referencia_pago ?? '—'}. Te esperamos para{' '}
@@ -112,13 +116,13 @@ export function OrderStatusPage() {
       )}
 
       {data.estado === 'entregado' && (
-        <section className="card-neon animate-fade-up p-5 text-sm text-slate-400">
+        <section className="card-neon animate-fade-up p-5 text-sm text-slate-500">
           Pedido entregado. ¡Gracias por tu compra!
         </section>
       )}
 
       {data.estado === 'cancelado' && (
-        <section className="card-neon animate-fade-up p-5 text-sm text-slate-400">
+        <section className="card-neon animate-fade-up p-5 text-sm text-slate-500">
           Pedido cancelado. Los equipos volvieron al stock.
         </section>
       )}
@@ -135,11 +139,11 @@ export function OrderStatusPage() {
           <tbody>
             {data.items.map((item) => (
               <tr key={item.id}>
-                <td className="text-slate-300">{item.unidad.modelo ?? 'Equipo'}</td>
-                <td className="font-mono text-xs text-slate-400">
+                <td className="text-slate-600">{item.unidad.modelo ?? 'Equipo'}</td>
+                <td className="font-mono text-xs text-slate-500">
                   {item.unidad.imei}
                 </td>
-                <td className="text-right tabular-nums text-white">
+                <td className="text-right tabular-nums text-slate-900">
                   {formatMoney(item.precio)}
                 </td>
               </tr>
@@ -147,32 +151,32 @@ export function OrderStatusPage() {
           </tbody>
         </table>
 
-        <div className="flex items-center justify-between border-t border-white/10 px-4 py-3">
-          <span className="text-sm text-slate-400">Total</span>
+        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3">
+          <span className="text-sm text-slate-500">Total</span>
           <span className="text-gradient text-lg font-semibold tabular-nums">
             {formatMoney(data.total)}
           </span>
         </div>
       </section>
 
-      <section className="card-neon animate-fade-up p-5 text-sm text-slate-400 [animation-delay:120ms]">
-        <h2 className="text-sm font-semibold text-white">Datos del pedido</h2>
+      <section className="card-neon animate-fade-up p-5 text-sm text-slate-500 [animation-delay:120ms]">
+        <h2 className="text-sm font-semibold text-slate-900">Datos del pedido</h2>
         <dl className="mt-3 grid gap-1 sm:grid-cols-2">
           <div>
-            <dt className="text-xs text-slate-400">Cliente</dt>
+            <dt className="text-xs text-slate-500">Cliente</dt>
             <dd>{data.cliente.nombre}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-400">Teléfono</dt>
+            <dt className="text-xs text-slate-500">Teléfono</dt>
             <dd>{data.cliente.telefono}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-400">Entrega</dt>
+            <dt className="text-xs text-slate-500">Entrega</dt>
             <dd>{data.entrega_label}</dd>
           </div>
           {data.direccion && (
             <div>
-              <dt className="text-xs text-slate-400">Dirección</dt>
+              <dt className="text-xs text-slate-500">Dirección</dt>
               <dd>{data.direccion}</dd>
             </div>
           )}

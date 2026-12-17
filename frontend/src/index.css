@@ -1,24 +1,36 @@
 @import "tailwindcss";
 
+/* Class-based dark mode: the panel toggles `.dark` on its own container. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Neon-on-dark palette */
-  --color-ink-950: #06060f;
-  --color-ink-900: #0a0a18;
-  --color-ink-800: #101024;
-  --color-ink-700: #191933;
+  /* Light surfaces */
+  --color-canvas: #f4f6fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef1f9;
 
-  --color-neon-cyan: #22d3ee;
-  --color-neon-violet: #a78bfa;
-  --color-neon-magenta: #e879f9;
-  --color-neon-lime: #a3e635;
-  --color-neon-amber: #fbbf24;
-  --color-neon-rose: #fb7185;
+  /* Ink scale: 950 = strongest text, 700 = softest strong tone */
+  --color-ink-950: #0b1120;
+  --color-ink-900: #111827;
+  --color-ink-800: #1f2937;
+  --color-ink-700: #334155;
 
-  --shadow-glow-cyan: 0 0 24px rgb(34 211 238 / 0.25);
-  --shadow-glow-violet: 0 0 24px rgb(167 139 250 / 0.28);
-  --shadow-glow-magenta: 0 0 24px rgb(232 121 249 / 0.25);
+  /* Brand accent: a single blue family in three tonal steps so gradients stay
+     coherent instead of tri-hue. All pass AA contrast on white.
+     cyan = primary action/links, violet = deep accent, magenta = gradient partner. */
+  --color-neon-cyan: #1d4ed8;
+  --color-neon-violet: #1e40af;
+  --color-neon-magenta: #2563eb;
+  /* Semantic colors stay discrete: success / warning / danger. */
+  --color-neon-lime: #65a30d;
+  --color-neon-amber: #d97706;
+  --color-neon-rose: #e11d48;
+
+  --shadow-glow-cyan: 0 10px 28px -10px rgb(29 78 216 / 0.35);
+  --shadow-glow-violet: 0 10px 28px -10px rgb(30 64 175 / 0.35);
+  --shadow-glow-magenta: 0 10px 28px -10px rgb(37 99 235 / 0.35);
 
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.45s ease-out both;
@@ -30,6 +42,13 @@
   --animate-gradient-x: gradient-x 6s ease infinite;
   --animate-shimmer: shimmer 2.4s linear infinite;
   --animate-pop: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  /* Second effects layer: slides, celebratory bounces, rings, marquee and shine */
+  --animate-slide-in: slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-bounce-in: bounce-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  --animate-marquee: marquee 34s linear infinite;
+  --animate-shine: shine 3.6s ease-in-out infinite;
 
   @keyframes fade-up {
     from {
@@ -126,28 +145,117 @@
   }
 }
 
+/* Second effects layer — kept at top level so these keyframes are always emitted. */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bounce-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-150%) skewX(-15deg);
+  }
+  50%,
+  100% {
+    transform: translateX(250%) skewX(-15deg);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 html,
 body,
 #root {
   height: 100%;
 }
 
+html {
+  color-scheme: light;
+}
+
+/* Dark panel: native controls and brand accents adapt to the dark surface. */
+.dark {
+  color-scheme: dark;
+
+  /* The light palette uses deep blues; on dark surfaces the accents need
+     more luminance to keep AA contrast. Violet/magenta stay as-is so the
+     gradient buttons keep white-text legibility. */
+  --color-neon-cyan: #60a5fa;
+  --color-neon-rose: #fb7185;
+  --color-neon-amber: #fbbf24;
+  --color-neon-lime: #a3e635;
+}
+
+.dark select option {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
 body {
-  @apply bg-ink-950 text-slate-200 antialiased;
+  @apply bg-canvas text-slate-700 antialiased;
   background-image:
-    radial-gradient(1100px 700px at 85% -10%, rgb(167 139 250 / 0.14), transparent 60%),
-    radial-gradient(900px 600px at -10% 25%, rgb(34 211 238 / 0.12), transparent 55%),
-    radial-gradient(800px 500px at 55% 110%, rgb(232 121 249 / 0.1), transparent 60%);
+    radial-gradient(1100px 700px at 85% -10%, rgb(37 99 235 / 0.12), transparent 60%),
+    linear-gradient(135deg, #f6f9ff 0%, #e4edff 30%, #dbe7ff 55%, #e9efff 80%, #f4f8ff 100%);
   background-attachment: fixed;
 }
 
 ::selection {
-  background: rgb(167 139 250 / 0.35);
+  background: rgb(37 99 235 / 0.18);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-ink-700) transparent;
+  scrollbar-color: var(--color-surface-2) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -156,51 +264,131 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-ink-700);
+  background: #cbd5e1;
   border-radius: 8px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #26264d;
+  background: #94a3b8;
 }
 
-/* Native dropdown lists render on the OS surface: keep them readable on dark. */
+/* Native dropdown lists render on the OS surface: keep them readable on light. */
 select option {
-  background-color: var(--color-ink-900);
-  color: #e2e8f0;
+  background-color: #ffffff;
+  color: #0f172a;
 }
 
 @layer components {
   .card-neon {
-    @apply rounded-2xl border border-white/10 bg-ink-900/80 backdrop-blur-sm;
+    @apply rounded-2xl border border-slate-200 bg-white/90 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/80;
   }
 
   .card-neon-hover {
     @apply transition-all duration-300 hover:-translate-y-1 hover:border-neon-violet/40 hover:shadow-glow-violet;
   }
 
+  /* Lift + zoom on hover; uses individual properties so entrance animations
+     that animate `transform` do not cancel the hover state. */
+  .card-tilt {
+    @apply transition-all duration-500;
+  }
+
+  .card-tilt:hover {
+    translate: 0 -6px;
+    scale: 1.02;
+    box-shadow: 0 18px 40px -14px rgb(37 99 235 / 0.3);
+  }
+
   .btn-neon {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neon-cyan via-neon-violet to-neon-magenta bg-[length:200%_auto] px-4 py-2 text-sm font-semibold text-ink-950 transition-all duration-300 hover:bg-right hover:shadow-glow-cyan active:scale-95 disabled:pointer-events-none disabled:opacity-50;
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-neon-violet via-neon-magenta to-neon-cyan bg-[length:200%_auto] px-4 py-2 text-sm font-semibold text-white transition-all duration-300 hover:bg-right hover:shadow-glow-violet active:scale-95 disabled:pointer-events-none disabled:opacity-50;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgb(255 255 255 / 0.4) 50%,
+        transparent 70%
+      );
+      transform: translateX(-130%);
+      transition: transform 0.7s ease;
+      pointer-events: none;
+    }
+    &:hover::after {
+      transform: translateX(130%);
+    }
+  }
+
+  /* Animated gradient frame drawn with a masked pseudo-element. */
+  .neon-frame {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        120deg,
+        var(--color-neon-cyan),
+        var(--color-neon-violet),
+        var(--color-neon-magenta),
+        var(--color-neon-cyan)
+      );
+      background-size: 300% 300%;
+      animation: gradient-x 6s ease infinite;
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+  }
+
+  /* Nav links get a neon underline that grows on hover. */
+  .nav-link {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -3px;
+      height: 2px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--color-neon-violet), var(--color-neon-magenta));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    &:hover::after {
+      transform: scaleX(1);
+    }
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 transition-all duration-300 hover:border-neon-cyan/50 hover:bg-white/10 hover:text-white hover:shadow-glow-cyan active:scale-95 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-all duration-300 hover:border-neon-cyan/50 hover:bg-slate-50 hover:text-slate-900 hover:shadow-glow-cyan active:scale-95 disabled:pointer-events-none disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-neon-rose/30 bg-neon-rose/10 px-4 py-2 text-sm font-medium text-neon-rose transition-all duration-300 hover:bg-neon-rose/20 hover:shadow-[0_0_24px_rgb(251_113_133/0.25)] active:scale-95 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-neon-rose/30 bg-neon-rose/10 px-4 py-2 text-sm font-medium text-neon-rose transition-all duration-300 hover:bg-neon-rose/20 hover:shadow-[0_0_24px_rgb(225_29_72/0.2)] active:scale-95 disabled:pointer-events-none disabled:opacity-50;
   }
 
   .input-neon {
-    @apply w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100 outline-none transition duration-300 placeholder:text-slate-500 focus:border-neon-cyan/60 focus:bg-white/10 focus:ring-2 focus:ring-neon-cyan/20;
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition duration-300 placeholder:text-slate-400 focus:border-neon-cyan/60 focus:ring-2 focus:ring-neon-cyan/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500;
   }
 
   .label-neon {
-    @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400;
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400;
   }
 
   .text-gradient {
-    @apply bg-gradient-to-r from-neon-cyan via-neon-violet to-neon-magenta bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-neon-violet via-neon-magenta to-neon-cyan bg-clip-text text-transparent;
   }
 
   .alert-error {
@@ -214,13 +402,50 @@ select option {
   .table-neon {
     @apply w-full text-sm;
     thead {
-      @apply text-left text-xs uppercase tracking-wider text-slate-400;
+      @apply text-left text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400;
     }
     th {
       @apply px-4 py-3 font-medium;
     }
     tbody tr {
-      @apply border-t border-white/5 transition-colors duration-200 hover:bg-white/[0.04];
+      @apply border-t border-slate-100 transition-colors duration-200 hover:bg-slate-50/80 dark:border-slate-800 dark:hover:bg-slate-800/50;
+      animation: row-in 0.4s ease-out both;
+    }
+    tbody tr:nth-child(1) {
+      animation-delay: 0ms;
+    }
+    tbody tr:nth-child(2) {
+      animation-delay: 35ms;
+    }
+    tbody tr:nth-child(3) {
+      animation-delay: 70ms;
+    }
+    tbody tr:nth-child(4) {
+      animation-delay: 105ms;
+    }
+    tbody tr:nth-child(5) {
+      animation-delay: 140ms;
+    }
+    tbody tr:nth-child(6) {
+      animation-delay: 175ms;
+    }
+    tbody tr:nth-child(7) {
+      animation-delay: 210ms;
+    }
+    tbody tr:nth-child(8) {
+      animation-delay: 245ms;
+    }
+    tbody tr:nth-child(9) {
+      animation-delay: 280ms;
+    }
+    tbody tr:nth-child(10) {
+      animation-delay: 315ms;
+    }
+    tbody tr:nth-child(11) {
+      animation-delay: 350ms;
+    }
+    tbody tr:nth-child(12) {
+      animation-delay: 385ms;
     }
     td {
       @apply px-4 py-3;

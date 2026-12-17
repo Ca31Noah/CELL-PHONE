@@ -60,12 +60,12 @@ export function LoginPage() {
       <div className="relative w-full max-w-sm">
         <div className="mb-8 animate-fade-up text-center">
           <h1 className="text-gradient text-3xl font-bold tracking-tight">CELL-PHONE</h1>
-          <p className="mt-1 text-sm text-slate-400">Sistema de ventas</p>
+          <p className="mt-1 text-sm text-slate-500">Sistema de ventas</p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="card-neon animate-scale-in space-y-4 p-6 shadow-glow-violet [animation-delay:100ms]"
+          className="card-neon neon-frame animate-scale-in space-y-4 p-6 shadow-glow-violet [animation-delay:100ms]"
         >
           <div>
             <label htmlFor="email" className="label-neon">
@@ -108,7 +108,7 @@ export function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-6 animate-fade-up text-center text-sm text-slate-400 [animation-delay:200ms]">
+        <p className="mt-6 animate-fade-up text-center text-sm text-slate-500 [animation-delay:200ms]">
           <Link to="/" className="transition hover:text-neon-cyan">
             ← Volver a la tienda
           </Link>

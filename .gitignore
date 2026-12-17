@@ -1,30 +1,22 @@
-# Dependencies
-node_modules/
-vendor/
+# Exclude development and tooling directories
+/.atl/
+/.codegraph/
+/odd/
+/odd/**
 
-# Build output
-dist/
-build/
+# Exclude temporary and build artifacts
+/node_modules/
+/*.tsbuildinfo
+/*.lock
 
-# Environment
+# Exclude IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Exclude environment files
 .env
 .env.local
 .env.*.local
-
-# Laravel runtime
-backend/storage/*.key
-backend/bootstrap/cache/*.php
-
-# Logs
-*.log
-npm-debug.log*
-
-# Editors / OS
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/*
-!.vscode/extensions.json
-
-# Local tooling
-.codegraph/

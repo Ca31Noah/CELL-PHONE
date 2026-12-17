@@ -8,12 +8,17 @@ export interface CartLine {
   precio: string
   cantidad: number
   disponibles: number
+  /** Cover photo URL, when the catalog had one. */
+  foto?: string | null
 }
 
 export interface CartContextValue {
   lines: CartLine[]
   totalItems: number
   totalEstimado: number
+  isOpen: boolean
+  open: () => void
+  close: () => void
   add: (line: Omit<CartLine, 'cantidad'>) => void
   increment: (modeloId: number) => void
   decrement: (modeloId: number) => void

@@ -7,6 +7,25 @@ export interface CatalogoModelo {
   nombre_completo: string
   disponibles: number
   precio_desde: string
+  foto: string | null
+}
+
+export interface CatalogoModeloFoto {
+  id: number
+  modelo_id: number
+  url: string
+  orden: number
+}
+
+export interface CatalogoModeloDetalle {
+  id: number
+  marca: string
+  nombre: string
+  nombre_completo: string
+  disponibles: number
+  precio_desde: string
+  precio_hasta: string
+  fotos: CatalogoModeloFoto[]
 }
 
 export interface PedidoItemPublico {

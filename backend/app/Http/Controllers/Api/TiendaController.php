@@ -6,6 +6,7 @@ use App\Enums\EstadoPedido;
 use App\Enums\EstadoUnidad;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StorePedidoRequest;
+use App\Http\Resources\CatalogoModeloDetalleResource;
 use App\Http\Resources\CatalogoModeloResource;
 use App\Http\Resources\PedidoPublicoResource;
 use App\Models\Modelo;
@@ -26,14 +27,29 @@ class TiendaController extends Controller
                 'unidades',
                 fn ($query) => $query->where('estado', EstadoUnidad::Disponible->value),
             )
-            ->with(['unidades' => fn ($query) => $query
-                ->where('estado', EstadoUnidad::Disponible->value)
-                ->select('id', 'modelo_id', 'precio')])
+            ->with([
+                'fotos',
+                'unidades' => fn ($query) => $query
+                    ->where('estado', EstadoUnidad::Disponible->value)
+                    ->select('id', 'modelo_id', 'precio'),
+            ])
             ->orderBy('marca')
             ->orderBy('nombre')
             ->get();
 
         return CatalogoModeloResource::collection($modelos);
+    }
+
+    public function modelo(Modelo $modelo): CatalogoModeloDetalleResource
+    {
+        $modelo->load([
+            'fotos',
+            'unidades' => fn ($query) => $query
+                ->where('estado', EstadoUnidad::Disponible->value)
+                ->select('id', 'modelo_id', 'precio'),
+        ]);
+
+        return CatalogoModeloDetalleResource::make($modelo);
     }
 
     public function crearPedido(StorePedidoRequest $request): JsonResponse

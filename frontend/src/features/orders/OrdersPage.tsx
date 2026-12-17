@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { EstadoPedidoBadge } from '@/components/EstadoPedidoBadge'
+import { TablePagination } from '@/components/TablePagination'
 import { toApiError } from '@/lib/api'
 import { formatDateTime, formatMoney } from '@/lib/format'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
@@ -12,9 +12,26 @@ import type { EstadoPedido } from './types'
 const PAGE_SIZE = 15
 
 export function OrdersPage() {
-  const [search, setSearch] = useState('')
-  const [estado, setEstado] = useState<EstadoPedido | ''>('')
-  const [page, setPage] = useState(1)
+  const [params, setParams] = useSearchParams()
+
+  const search = params.get('q') ?? ''
+  const estado = (params.get('estado') ?? '') as EstadoPedido | ''
+  const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
+  const hasFilters = search !== '' || estado !== ''
+
+  function update(next: Record<string, string | number | undefined>) {
+    const updated = new URLSearchParams(params)
+
+    for (const [key, value] of Object.entries(next)) {
+      if (value === undefined || value === '') {
+        updated.delete(key)
+      } else {
+        updated.set(key, String(value))
+      }
+    }
+
+    setParams(updated, { replace: true })
+  }
 
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
   const pedidos = usePedidos({
@@ -30,8 +47,8 @@ export function OrdersPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Pedidos online</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Pedidos online</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Pedidos hechos desde la tienda pública y su estado de pago y entrega.
           </p>
         </div>
@@ -43,23 +60,17 @@ export function OrdersPage() {
         </Link>
       </header>
 
-      <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
+      <div className="grid gap-3 sm:grid-cols-[1fr_200px_auto]">
         <input
           type="search"
           value={search}
-          onChange={(event) => {
-            setSearch(event.target.value)
-            setPage(1)
-          }}
+          onChange={(event) => update({ q: event.target.value, page: undefined })}
           placeholder="Buscar por número, cliente o teléfono…"
           className="input-neon"
         />
         <select
           value={estado}
-          onChange={(event) => {
-            setEstado(event.target.value as EstadoPedido | '')
-            setPage(1)
-          }}
+          onChange={(event) => update({ estado: event.target.value, page: undefined })}
           className="input-neon"
         >
           <option value="">Todos los estados</option>
@@ -68,6 +79,15 @@ export function OrdersPage() {
           <option value="entregado">Entregado</option>
           <option value="cancelado">Cancelado</option>
         </select>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => setParams(new URLSearchParams(), { replace: true })}
+            className="btn-outline whitespace-nowrap text-xs"
+          >
+            Limpiar filtros
+          </button>
+        )}
       </div>
 
       {pedidos.isError && (
@@ -94,7 +114,7 @@ export function OrdersPage() {
             <tbody>
               {pedidos.isPending && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={8} className="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
                     Cargando pedidos…
                   </td>
                 </tr>
@@ -102,7 +122,7 @@ export function OrdersPage() {
 
               {pedidos.isSuccess && pedidos.data.data.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={8} className="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
                     Todavía no hay pedidos online.
                   </td>
                 </tr>
@@ -110,19 +130,19 @@ export function OrdersPage() {
 
               {pedidos.data?.data.map((pedido) => (
                 <tr key={pedido.id}>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-300">{pedido.numero}</td>
-                  <td className="px-4 py-3 text-xs text-slate-400">
+                  <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">{pedido.numero}</td>
+                  <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                     {formatDateTime(pedido.creado_en)}
                   </td>
-                  <td className="px-4 py-3 text-slate-300">
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                     {pedido.cliente.nombre}
-                    <span className="block text-xs text-slate-400">{pedido.cliente.telefono}</span>
+                    <span className="block text-xs text-slate-500 dark:text-slate-400">{pedido.cliente.telefono}</span>
                   </td>
-                  <td className="px-4 py-3 text-slate-400">{pedido.entrega_label}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-slate-400">
+                  <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{pedido.entrega_label}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-500 dark:text-slate-400">
                     {pedido.items_count ?? '—'}
                   </td>
-                  <td className="px-4 py-3 text-right font-medium tabular-nums text-white">
+                  <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900 dark:text-white">
                     {formatMoney(pedido.total)}
                   </td>
                   <td className="px-4 py-3">
@@ -131,7 +151,7 @@ export function OrdersPage() {
                   <td className="px-4 py-3 text-right">
                     <Link
                       to={`/pedidos/${pedido.id}`}
-                      className="text-xs font-medium text-slate-300 transition hover:text-neon-cyan"
+                      className="text-xs font-medium text-slate-600 dark:text-slate-300 transition hover:text-neon-cyan"
                     >
                       Ver
                     </Link>
@@ -142,31 +162,11 @@ export function OrdersPage() {
           </table>
         </div>
 
-        {meta && meta.last_page > 1 && (
-          <div className="flex items-center justify-between border-t border-white/10 px-4 py-3 text-sm text-slate-400">
-            <span>
-              Página {meta.current_page} de {meta.last_page} · {meta.total} pedidos
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={meta.current_page <= 1}
-                onClick={() => setPage((current) => Math.max(1, current - 1))}
-                className="btn-outline px-3 py-1.5 text-xs"
-              >
-                Anterior
-              </button>
-              <button
-                type="button"
-                disabled={meta.current_page >= meta.last_page}
-                onClick={() => setPage((current) => current + 1)}
-                className="btn-outline px-3 py-1.5 text-xs"
-              >
-                Siguiente
-              </button>
-            </div>
-          </div>
-        )}
+        <TablePagination
+          meta={meta}
+          onPageChange={(next) => update({ page: next === 1 ? undefined : next })}
+          itemLabel="pedidos"
+        />
       </div>
     </div>
   )

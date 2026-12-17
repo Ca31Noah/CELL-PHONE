@@ -20,6 +20,14 @@ class Modelo extends Model
         return $this->hasMany(Unidad::class);
     }
 
+    /**
+     * @return HasMany<ModeloFoto, $this>
+     */
+    public function fotos(): HasMany
+    {
+        return $this->hasMany(ModeloFoto::class)->orderBy('orden')->orderBy('id');
+    }
+
     public function nombreCompleto(): string
     {
         return "{$this->marca} {$this->nombre}";

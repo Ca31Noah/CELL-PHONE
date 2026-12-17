@@ -20,6 +20,7 @@ class ModeloController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $modelos = Modelo::query()
+            ->with('fotos')
             ->withCount('unidades')
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
@@ -34,11 +35,16 @@ class ModeloController extends Controller
         return ModeloResource::collection($modelos);
     }
 
+    public function show(Modelo $modelo): ModeloResource
+    {
+        return ModeloResource::make($modelo->loadCount('unidades')->load('fotos'));
+    }
+
     public function store(StoreModeloRequest $request): JsonResponse
     {
         $modelo = Modelo::create($request->validated());
 
-        return ModeloResource::make($modelo->loadCount('unidades'))
+        return ModeloResource::make($modelo->loadCount('unidades')->load('fotos'))
             ->response()
             ->setStatusCode(201);
     }
@@ -47,7 +53,7 @@ class ModeloController extends Controller
     {
         $modelo->update($request->validated());
 
-        return ModeloResource::make($modelo->loadCount('unidades'));
+        return ModeloResource::make($modelo->loadCount('unidades')->load('fotos'));
     }
 
     public function destroy(Modelo $modelo): Response

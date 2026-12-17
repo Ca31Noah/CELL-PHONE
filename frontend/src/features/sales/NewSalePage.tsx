@@ -133,8 +133,8 @@ export function NewSalePage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Nueva venta</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Nueva venta</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Buscá equipos por IMEI o modelo, cargá los pagos y emití el recibo.
           </p>
         </div>
@@ -149,7 +149,7 @@ export function NewSalePage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <section className="card-neon animate-fade-up space-y-4 p-5">
-            <h2 className="text-sm font-semibold text-white">Agregar equipos</h2>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Agregar equipos</h2>
 
             <form onSubmit={handleImeiSubmit} className="flex gap-2">
               <input
@@ -182,7 +182,7 @@ export function NewSalePage() {
               className={inputClass}
             />
 
-            <div className="overflow-x-auto rounded-xl border border-white/10">
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               <table className="table-neon">
                 <thead>
                   <tr>
@@ -192,10 +192,10 @@ export function NewSalePage() {
                     <th className="px-3 py-2" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {disponibles.isPending && (
                     <tr>
-                      <td colSpan={4} className="px-3 py-6 text-center text-slate-400">
+                      <td colSpan={4} className="px-3 py-6 text-center text-slate-500 dark:text-slate-400">
                         Cargando equipos…
                       </td>
                     </tr>
@@ -203,7 +203,7 @@ export function NewSalePage() {
 
                   {disponibles.isSuccess && disponibles.data.data.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="px-3 py-6 text-center text-slate-400">
+                      <td colSpan={4} className="px-3 py-6 text-center text-slate-500 dark:text-slate-400">
                         No hay equipos disponibles con ese filtro.
                       </td>
                     </tr>
@@ -214,15 +214,15 @@ export function NewSalePage() {
 
                     return (
                       <tr key={unidad.id}>
-                        <td className="px-3 py-2 font-mono text-xs text-slate-300">
+                        <td className="px-3 py-2 font-mono text-xs text-slate-600 dark:text-slate-300">
                           {unidad.imei}
                         </td>
-                        <td className="px-3 py-2 text-slate-300">
+                        <td className="px-3 py-2 text-slate-600 dark:text-slate-300">
                           {unidad.modelo
                             ? `${unidad.modelo.marca} ${unidad.modelo.nombre}`
                             : '—'}
                         </td>
-                        <td className="px-3 py-2 text-right tabular-nums text-white">
+                        <td className="px-3 py-2 text-right tabular-nums text-slate-900 dark:text-white">
                           {formatMoney(unidad.precio)}
                         </td>
                         <td className="px-3 py-2 text-right">
@@ -230,7 +230,7 @@ export function NewSalePage() {
                             type="button"
                             disabled={enCarrito}
                             onClick={() => addToCart(unidad)}
-                            className="text-xs font-medium text-neon-cyan transition hover:text-neon-cyan/80 disabled:cursor-not-allowed disabled:text-slate-400"
+                            className="text-xs font-medium text-neon-cyan transition hover:text-neon-cyan/80 disabled:cursor-not-allowed disabled:text-slate-500 dark:disabled:text-slate-500"
                           >
                             {enCarrito ? 'En carrito' : 'Agregar'}
                           </button>
@@ -245,28 +245,28 @@ export function NewSalePage() {
 
           <section className="card-neon space-y-3 p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">Carrito</h2>
-              <span className="text-xs text-slate-400">{cart.length} equipos</span>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Carrito</h2>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{cart.length} equipos</span>
             </div>
 
             {cart.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-slate-400">
+              <p className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 Todavía no agregaste equipos.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {cart.map((unidad) => (
                   <li key={unidad.id} className="flex items-center justify-between gap-3 py-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-white">
+                      <p className="truncate text-sm font-medium text-slate-900 dark:text-white">
                         {unidad.modelo
                           ? `${unidad.modelo.marca} ${unidad.modelo.nombre}`
                           : 'Equipo'}
                       </p>
-                      <p className="font-mono text-xs text-slate-400">{unidad.imei}</p>
+                      <p className="font-mono text-xs text-slate-500 dark:text-slate-400">{unidad.imei}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
-                      <span className="text-sm tabular-nums text-white">
+                      <span className="text-sm tabular-nums text-slate-900 dark:text-white">
                         {formatMoney(unidad.precio)}
                       </span>
                       <button
@@ -293,7 +293,7 @@ export function NewSalePage() {
         <form onSubmit={handleSubmit} className="space-y-4 self-start lg:sticky lg:top-6">
           <section className="card-neon space-y-3 p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">Pagos</h2>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Pagos</h2>
               <button
                 type="button"
                 onClick={() =>
@@ -309,7 +309,7 @@ export function NewSalePage() {
             </div>
 
             {pagos.map((pago, index) => (
-              <div key={index} className="animate-scale-in space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-3">
+              <div key={index} className="animate-scale-in space-y-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 p-3 dark:bg-slate-800/50">
                 <div className="grid grid-cols-[1fr_120px] gap-2">
                   <select
                     value={pago.metodo}
@@ -360,23 +360,23 @@ export function NewSalePage() {
 
           <section className="card-neon space-y-2 p-5">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-400">Total</span>
-              <span className="font-semibold tabular-nums text-white">
+              <span className="text-slate-500 dark:text-slate-400">Total</span>
+              <span className="font-semibold tabular-nums text-slate-900 dark:text-white">
                 {centsToMoney(totalCents)}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-400">Pagado</span>
-              <span className="tabular-nums text-slate-300">{centsToMoney(pagadoCents)}</span>
+              <span className="text-slate-500 dark:text-slate-400">Pagado</span>
+              <span className="tabular-nums text-slate-600 dark:text-slate-300">{centsToMoney(pagadoCents)}</span>
             </div>
-            <div className="flex items-center justify-between border-t border-white/10 pt-2 text-sm">
-              <span className="text-slate-400">
+            <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-2 text-sm">
+              <span className="text-slate-500 dark:text-slate-400">
                 {restanteCents > 0 ? 'Falta' : restanteCents < 0 ? 'Excede' : 'Estado'}
               </span>
               <span
                 className={`font-semibold tabular-nums ${
                   restanteCents === 0
-                    ? 'text-emerald-300'
+                    ? 'text-emerald-700 dark:text-emerald-400'
                     : restanteCents > 0
                       ? 'text-neon-amber'
                       : 'text-neon-rose'

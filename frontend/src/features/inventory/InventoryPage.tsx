@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { AnimatedNumber } from '@/components/AnimatedNumber'
+import { TablePagination } from '@/components/TablePagination'
+import { useToast } from '@/components/ToastProvider'
 import { toApiError } from '@/lib/api'
 import { formatDateTime, formatMoney } from '@/lib/format'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
@@ -15,36 +16,58 @@ const PAGE_SIZE = 15
 const inputClass = 'input-neon'
 
 export function InventoryPage() {
-  const [search, setSearch] = useState('')
-  const [estado, setEstado] = useState<EstadoUnidad | ''>('')
-  const [modeloId, setModeloId] = useState<number | ''>('')
-  const [page, setPage] = useState(1)
+  const [params, setParams] = useSearchParams()
+
+  const search = params.get('q') ?? ''
+  const estado = (params.get('estado') ?? '') as EstadoUnidad | ''
+  const modeloId = params.get('modelo') ?? ''
+  const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
+  const hasFilters = search !== '' || estado !== '' || modeloId !== ''
+
+  /** Filters live in the URL so reloads, links and the back button keep them. */
+  function update(next: Record<string, string | number | undefined>) {
+    const updated = new URLSearchParams(params)
+
+    for (const [key, value] of Object.entries(next)) {
+      if (value === undefined || value === '') {
+        updated.delete(key)
+      } else {
+        updated.set(key, String(value))
+      }
+    }
+
+    setParams(updated, { replace: true })
+  }
 
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
   const unidades = useUnidades({
     search: debouncedSearch || undefined,
     estado: estado || undefined,
-    modelo_id: modeloId || undefined,
+    modelo_id: modeloId ? Number(modeloId) : undefined,
     page,
     per_page: PAGE_SIZE,
   })
   const modelos = useModelos()
   const eliminar = useDeleteUnidad()
+  const { notify } = useToast()
 
   const resumen = unidades.data?.resumen
   const meta = unidades.data?.meta
 
   const cards = [
-    { label: 'Disponibles', value: resumen?.disponibles, tone: 'text-emerald-300' },
+    { label: 'Disponibles', value: resumen?.disponibles, tone: 'text-emerald-700 dark:text-emerald-400' },
     { label: 'Reservados', value: resumen?.reservados, tone: 'text-neon-amber' },
-    { label: 'Vendidos', value: resumen?.vendidos, tone: 'text-slate-300' },
+    { label: 'Vendidos', value: resumen?.vendidos, tone: 'text-slate-600 dark:text-slate-300' },
     { label: 'Defectuosos', value: resumen?.defectuosos, tone: 'text-neon-rose' },
-    { label: 'Total', value: resumen?.total, tone: 'text-white' },
+    { label: 'Total', value: resumen?.total, tone: 'text-slate-900 dark:text-white' },
   ]
 
   function handleDelete(id: number, imei: string) {
     if (window.confirm(`¿Eliminar el equipo con IMEI ${imei}? Esta acción no se puede deshacer.`)) {
-      eliminar.mutate(id)
+      eliminar.mutate(id, {
+        onSuccess: () => notify('Equipo eliminado'),
+        onError: (error) => notify(toApiError(error).message, 'error'),
+      })
     }
   }
 
@@ -52,8 +75,8 @@ export function InventoryPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Inventario</h1>
-          <p className="mt-1 text-sm text-slate-400">Alta y seguimiento de equipos por IMEI.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Inventario</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Alta y seguimiento de equipos por IMEI.</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -79,7 +102,7 @@ export function InventoryPage() {
             style={{ animationDelay: `${index * 60}ms` }}
             className="card-neon card-neon-hover animate-fade-up p-5"
           >
-            <p className="text-sm text-slate-400">{card.label}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{card.label}</p>
             <p className={`mt-2 text-3xl font-semibold tabular-nums ${card.tone}`}>
               {card.value !== undefined ? <AnimatedNumber value={card.value} /> : '—'}
             </p>
@@ -87,23 +110,17 @@ export function InventoryPage() {
         ))}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-[1fr_180px_220px]">
+      <div className="grid gap-3 sm:grid-cols-[1fr_180px_220px_auto]">
         <input
           type="search"
           value={search}
-          onChange={(event) => {
-            setSearch(event.target.value)
-            setPage(1)
-          }}
+          onChange={(event) => update({ q: event.target.value, page: undefined })}
           placeholder="Buscar por IMEI o modelo…"
           className={inputClass}
         />
         <select
           value={estado}
-          onChange={(event) => {
-            setEstado(event.target.value as EstadoUnidad | '')
-            setPage(1)
-          }}
+          onChange={(event) => update({ estado: event.target.value, page: undefined })}
           className={inputClass}
         >
           <option value="">Todos los estados</option>
@@ -114,10 +131,7 @@ export function InventoryPage() {
         </select>
         <select
           value={modeloId}
-          onChange={(event) => {
-            setModeloId(event.target.value ? Number(event.target.value) : '')
-            setPage(1)
-          }}
+          onChange={(event) => update({ modelo: event.target.value, page: undefined })}
           className={inputClass}
         >
           <option value="">Todos los modelos</option>
@@ -127,6 +141,15 @@ export function InventoryPage() {
             </option>
           ))}
         </select>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => setParams(new URLSearchParams(), { replace: true })}
+            className="btn-outline whitespace-nowrap text-xs"
+          >
+            Limpiar filtros
+          </button>
+        )}
       </div>
 
       {unidades.isError && (
@@ -158,7 +181,7 @@ export function InventoryPage() {
             <tbody>
               {unidades.isPending && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={7} className="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
                     Cargando equipos…
                   </td>
                 </tr>
@@ -166,7 +189,7 @@ export function InventoryPage() {
 
               {unidades.isSuccess && unidades.data.data.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={7} className="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
                     No hay equipos que coincidan con el filtro.
                   </td>
                 </tr>
@@ -174,20 +197,20 @@ export function InventoryPage() {
 
               {unidades.data?.data.map((unidad) => (
                 <tr key={unidad.id}>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-300">{unidad.imei}</td>
-                  <td className="px-4 py-3 text-slate-300">
+                  <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">{unidad.imei}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                     {unidad.modelo ? `${unidad.modelo.marca} ${unidad.modelo.nombre}` : '—'}
                   </td>
                   <td className="px-4 py-3">
                     <EstadoBadge estado={unidad.estado} />
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-slate-400">
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-500 dark:text-slate-400">
                     {formatMoney(unidad.costo)}
                   </td>
-                  <td className="px-4 py-3 text-right font-medium tabular-nums text-white">
+                  <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900 dark:text-white">
                     {formatMoney(unidad.precio)}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-400">
+                  <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                     {formatDateTime(unidad.created_at)}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -195,7 +218,7 @@ export function InventoryPage() {
                       <div className="flex justify-end gap-3">
                         <Link
                           to={`/inventario/${unidad.id}/editar`}
-                          className="text-xs font-medium text-slate-300 transition hover:text-neon-cyan"
+                          className="text-xs font-medium text-slate-600 dark:text-slate-300 transition hover:text-neon-cyan"
                         >
                           Editar
                         </Link>
@@ -209,7 +232,7 @@ export function InventoryPage() {
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs text-slate-400">—</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">—</span>
                     )}
                   </td>
                 </tr>
@@ -218,31 +241,11 @@ export function InventoryPage() {
           </table>
         </div>
 
-        {meta && meta.last_page > 1 && (
-          <div className="flex items-center justify-between border-t border-white/10 px-4 py-3 text-sm text-slate-400">
-            <span>
-              Página {meta.current_page} de {meta.last_page} · {meta.total} equipos
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={meta.current_page <= 1}
-                onClick={() => setPage((current) => Math.max(1, current - 1))}
-                className="btn-outline px-3 py-1.5 text-xs"
-              >
-                Anterior
-              </button>
-              <button
-                type="button"
-                disabled={meta.current_page >= meta.last_page}
-                onClick={() => setPage((current) => current + 1)}
-                className="btn-outline px-3 py-1.5 text-xs"
-              >
-                Siguiente
-              </button>
-            </div>
-          </div>
-        )}
+        <TablePagination
+          meta={meta}
+          onPageChange={(next) => update({ page: next === 1 ? undefined : next })}
+          itemLabel="equipos"
+        />
       </div>
     </div>
   )

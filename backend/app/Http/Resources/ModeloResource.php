@@ -22,6 +22,7 @@ class ModeloResource extends JsonResource
             'nombre' => $this->nombre,
             'nombre_completo' => $this->nombreCompleto(),
             'unidades_count' => $this->whenCounted('unidades'),
+            'fotos' => ModeloFotoResource::collection($this->whenLoaded('fotos')),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

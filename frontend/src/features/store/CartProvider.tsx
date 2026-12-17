@@ -18,6 +18,7 @@ function readStoredCart(): CartLine[] {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(readStoredCart)
+  const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines))
@@ -71,13 +72,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
         (sum, item) => sum + Number(item.precio) * item.cantidad,
         0,
       ),
+      isOpen,
+      open: () => setIsOpen(true),
+      close: () => setIsOpen(false),
       add,
       increment,
       decrement,
       remove,
       clear: () => setLines([]),
     }
-  }, [lines])
+  }, [lines, isOpen])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
